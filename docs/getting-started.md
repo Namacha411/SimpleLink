@@ -1,0 +1,317 @@
+# SimpleLink - 開発環境セットアップガイド
+
+このドキュメントでは、SimpleLinkプロジェクトの開発環境のセットアップと基本的な使い方を説明します。
+
+## 目次
+
+1. [必要な環境](#必要な環境)
+2. [Dockerの基本](#dockerの基本)
+3. [Supabaseの起動と停止](#supabaseの起動と停止)
+4. [フロントエンドの起動](#フロントエンドの起動)
+5. [よく使うコマンド](#よく使うコマンド)
+6. [トラブルシューティング](#トラブルシューティング)
+
+## 必要な環境
+
+- Docker Desktop (Windows/Mac/Linux)
+- Node.js (v18以上推奨)
+- npm または yarn
+
+## Dockerの基本
+
+### Dockerとは？
+
+Dockerは、アプリケーションをコンテナという単位で実行する仮想化技術です。
+Supabaseは複数のサービス（データベース、認証、ストレージなど）で構成されており、Dockerを使うことで簡単にローカル環境で動かせます。
+
+### 基本用語
+
+- **イメージ**: アプリケーションの設計図
+- **コンテナ**: イメージから作成された実行中のアプリケーション
+- **docker-compose**: 複数のコンテナを一括管理するツール
+- **サービス**: docker-composeで管理される各コンテナ（db、auth、storageなど）
+
+## Supabaseの起動と停止
+
+### 初回セットアップ
+
+プロジェクトのルートディレクトリで以下を実行：
+
+```bash
+# .envファイルがすでに存在することを確認
+# （存在しない場合は .env.example をコピー）
+ls .env
+
+# Supabaseを開発モードで起動
+docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml up -d
+```
+
+`-d` オプションは「デタッチドモード」で、バックグラウンドで起動します。
+
+### 起動状態の確認
+
+```bash
+docker compose ps
+```
+
+すべてのサービスが `healthy` または `Up` の状態になっていればOKです。
+
+### ログの確認
+
+```bash
+# すべてのサービスのログを表示
+docker compose logs
+
+# 特定のサービスのログを表示（例：データベース）
+docker compose logs supabase-db
+
+# リアルタイムでログを追跡
+docker compose logs -f
+```
+
+### Supabaseの停止
+
+```bash
+# すべてのサービスを停止（データは保持される）
+docker compose down
+```
+
+### 完全リセット（データも削除）
+
+```bash
+# すべてのコンテナ、ボリューム（データ）を削除
+docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml down -v --remove-orphans
+
+# または、用意されているスクリプトを使用
+./reset.sh
+
+# 確認なしで実行
+./reset.sh -y
+```
+
+### データベーススキーマの再適用
+
+データベースをリセットした後は、スキーマを再度適用する必要があります：
+
+```bash
+# データベースが起動していることを確認
+docker compose ps | grep supabase-db
+
+# スキーマを適用
+docker exec -i supabase-db psql -U postgres -d postgres < volumes/db/init/data.sql
+```
+
+## フロントエンドの起動
+
+### 開発サーバーの起動
+
+```bash
+cd frontend
+npm run dev
+```
+
+ブラウザで http://localhost:3000 にアクセスします。
+
+### 環境変数の確認
+
+`frontend/.env.local` ファイルが存在し、以下の内容が設定されていることを確認：
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=http://localhost:8000
+NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+```
+
+## アクセスURL
+
+起動後、以下のURLでアクセスできます：
+
+| サービス | URL | 説明 |
+|---------|-----|------|
+| フロントエンド | http://localhost:3000 | Next.jsアプリケーション |
+| Supabase Studio | http://localhost:8082 | データベース管理画面 |
+| Supabase API | http://localhost:8000 | REST API/認証エンドポイント |
+| メールサーバー | http://localhost:9000 | 開発用メール受信箱（Inbucket） |
+
+## よく使うコマンド
+
+### Docker関連
+
+```bash
+# 起動中のコンテナ一覧
+docker compose ps
+
+# コンテナに入る（例：データベース）
+docker exec -it supabase-db bash
+
+# データベースに直接接続
+docker exec -it supabase-db psql -U postgres -d postgres
+
+# サービスの再起動
+docker compose restart supabase-db
+
+# イメージの更新
+docker compose pull
+docker compose down && docker compose up -d
+
+# 使っていないイメージやボリュームの削除（ディスク容量節約）
+docker system prune -a
+```
+
+### データベース操作
+
+```bash
+# テーブル一覧を表示
+docker exec supabase-db psql -U postgres -d postgres -c "\dt"
+
+# notesテーブルの構造を表示
+docker exec supabase-db psql -U postgres -d postgres -c "\d notes"
+
+# SQLファイルを実行
+docker exec -i supabase-db psql -U postgres -d postgres < your-file.sql
+
+# データを確認
+docker exec supabase-db psql -U postgres -d postgres -c "SELECT * FROM notes LIMIT 10;"
+```
+
+### フロントエンド関連
+
+```bash
+# 開発サーバー起動
+cd frontend && npm run dev
+
+# ビルド（本番用）
+cd frontend && npm run build
+
+# 本番モードで起動
+cd frontend && npm run start
+
+# 依存パッケージの追加
+cd frontend && npm install パッケージ名
+
+# 型チェック
+cd frontend && npx tsc --noEmit
+
+# Lintチェック
+cd frontend && npm run lint
+```
+
+## トラブルシューティング
+
+### ポートがすでに使われている
+
+**症状**: `port is already allocated` エラー
+
+**解決方法**:
+```bash
+# 使用中のポートを確認（Windows）
+netstat -ano | findstr :8000
+
+# プロセスを停止するか、docker-compose.ymlでポートを変更
+```
+
+### コンテナが起動しない
+
+**症状**: コンテナが `Exited` 状態になる
+
+**解決方法**:
+```bash
+# ログを確認
+docker compose logs サービス名
+
+# 完全リセットを試す
+docker compose down -v
+docker compose up -d
+```
+
+### データベース接続エラー
+
+**症状**: フロントエンドからSupabaseに接続できない
+
+**解決方法**:
+```bash
+# Supabaseが起動しているか確認
+docker compose ps
+
+# 環境変数を確認
+cat frontend/.env.local
+
+# ブラウザで http://localhost:8000 にアクセスして応答を確認
+```
+
+### メール確認が必要な場合
+
+開発環境では、メール確認をスキップできます：
+
+1. http://localhost:9000 にアクセス（Inbucket）
+2. 送信されたメールを確認
+3. または、Supabase Studioで直接ユーザーを有効化
+
+### Next.jsのキャッシュ問題
+
+**症状**: 変更が反映されない
+
+**解決方法**:
+```bash
+cd frontend
+rm -rf .next
+npm run dev
+```
+
+### Docker Desktopが遅い（Windows）
+
+**解決方法**:
+- WSL 2を使用していることを確認
+- Docker Desktopの設定でメモリ・CPU割り当てを調整
+- 不要なコンテナやイメージを削除: `docker system prune -a`
+
+## 開発ワークフロー
+
+### 通常の開発開始時
+
+```bash
+# 1. Supabaseを起動
+docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml up -d
+
+# 2. 起動確認
+docker compose ps
+
+# 3. フロントエンドを起動
+cd frontend
+npm run dev
+```
+
+### 開発終了時
+
+```bash
+# フロントエンド: Ctrl+C で停止
+
+# Supabaseを停止（データは保持）
+docker compose down
+
+# または、起動したままにしておいてもOK
+```
+
+### データベーススキーマを変更した場合
+
+```bash
+# 1. volumes/db/init/data.sql を編集
+
+# 2. データベースを再作成
+docker compose down -v
+docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml up -d
+
+# または、スキーマだけ再適用
+docker exec -i supabase-db psql -U postgres -d postgres < volumes/db/init/data.sql
+```
+
+## 次のステップ
+
+- [Supabase Studio](http://localhost:8082) でデータベースを確認
+- [spec.md](./spec.md) でプロジェクトの仕様を確認
+- ノートCRUD機能の実装を進める
+
+## 参考リンク
+
+- [Supabase公式ドキュメント](https://supabase.com/docs)
+- [Docker公式ドキュメント](https://docs.docker.com/)
+- [Next.js公式ドキュメント](https://nextjs.org/docs)
