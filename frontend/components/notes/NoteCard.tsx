@@ -33,7 +33,7 @@ function getRelativeTime(date: Date): string {
   return `${Math.floor(diffMonth / 12)}年前`
 }
 
-function renderContentWithHashtags(content: string): React.ReactNode {
+function renderContentWithHashtags(content: string, router: ReturnType<typeof useRouter>): React.ReactNode {
   const hashtagRegex = /#[\w\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF]+/g
   const parts: React.ReactNode[] = []
   let lastIndex = 0
@@ -44,8 +44,17 @@ function renderContentWithHashtags(content: string): React.ReactNode {
       parts.push(content.slice(lastIndex, match.index))
     }
     const hashtag = match[0]
+    const tagName = hashtag.slice(1) // Remove # prefix
     parts.push(
-      <span key={match.index} className="text-blue-500 hover:underline cursor-pointer">
+      <span
+        key={match.index}
+        onClick={(e) => {
+          e.preventDefault()
+          e.stopPropagation()
+          router.push(`/search?q=${encodeURIComponent(tagName)}&type=tag`)
+        }}
+        className="text-blue-500 hover:underline cursor-pointer"
+      >
         {hashtag}
       </span>
     )
@@ -149,7 +158,7 @@ export function NoteCard({ note }: NoteCardProps) {
             </Button>
           </div>
           <p className="text-muted-foreground text-sm line-clamp-2 mb-2">
-            {renderContentWithHashtags(preview)}
+            {renderContentWithHashtags(preview, router)}
           </p>
           {note.repost_of_id && <RepostIndicator repostOfId={note.repost_of_id} />}
         </Link>
@@ -172,7 +181,7 @@ export function NoteCard({ note }: NoteCardProps) {
           <div className="flex-1">
             {note.reply_to_id && <ReplyIndicator replyToId={note.reply_to_id} />}
             <p className="text-sm whitespace-pre-wrap line-clamp-3">
-              {renderContentWithHashtags(note.content)}
+              {renderContentWithHashtags(note.content, router)}
             </p>
           </div>
           <Button
