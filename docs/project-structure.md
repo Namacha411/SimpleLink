@@ -148,7 +148,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGc...
 | サービス名 | コンテナ名 | 説明 | ポート |
 |-----------|----------|------|-------|
 | db | supabase-db | PostgreSQL 15 | 5432 |
-| studio | supabase-studio | 管理画面 | 8082 |
+| studio | supabase-studio | 管理画面 | Kong経由(8000) |
 | kong | supabase-kong | APIゲートウェイ | 8000, 8443 |
 | auth | supabase-auth | GoTrue認証 | - |
 | rest | supabase-rest | PostgREST API | - |

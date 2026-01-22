@@ -128,7 +128,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 | サービス | URL | 説明 |
 |---------|-----|------|
 | フロントエンド | http://localhost:3000 | Next.jsアプリケーション |
-| Supabase Studio | http://localhost:8082 | データベース管理画面 |
+| Supabase Studio | http://localhost:8000 | データベース管理画面（Basic認証必要） |
 | Supabase API | http://localhost:8000 | REST API/認証エンドポイント |
 | メールサーバー | http://localhost:9000 | 開発用メール受信箱（Inbucket） |
 
@@ -306,7 +306,7 @@ docker exec -i supabase-db psql -U postgres -d postgres < volumes/db/init/data.s
 
 ## 次のステップ
 
-- [Supabase Studio](http://localhost:8082) でデータベースを確認
+- [Supabase Studio](http://localhost:8000) でデータベースを確認（Basic認証: supabase / パスワードは.envで設定）
 - [spec.md](./spec.md) でプロジェクトの仕様を確認
 - ノートCRUD機能の実装を進める
 
