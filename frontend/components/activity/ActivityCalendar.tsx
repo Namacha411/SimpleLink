@@ -65,9 +65,12 @@ export function ActivityCalendarWrapper({ activities }: ActivityCalendarWrapperP
     // 初期サイズ設定
     updateSize()
 
-    // リサイズ時に更新
-    window.addEventListener('resize', updateSize)
-    return () => window.removeEventListener('resize', updateSize)
+    const el = containerRef.current
+    if (!el) return
+
+    const observer = new ResizeObserver(updateSize)
+    observer.observe(el)
+    return () => observer.disconnect()
   }, [])
 
   return (
