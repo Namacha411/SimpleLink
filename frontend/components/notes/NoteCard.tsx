@@ -106,7 +106,7 @@ export function NoteCard({ note }: NoteCardProps) {
         onClick={handleReply}
       >
         <MessageCircle className="w-3.5 h-3.5" />
-        返信
+        <span className="hidden sm:inline">返信</span>
       </Button>
       <Button
         variant="ghost"
@@ -115,7 +115,7 @@ export function NoteCard({ note }: NoteCardProps) {
         onClick={handleQuote}
       >
         <Repeat2 className="w-3.5 h-3.5" />
-        引用
+        <span className="hidden sm:inline">引用</span>
       </Button>
       <Button
         variant="ghost"
@@ -124,7 +124,7 @@ export function NoteCard({ note }: NoteCardProps) {
         onClick={handleDelete}
       >
         <Trash2 className="w-3.5 h-3.5" />
-        削除
+        <span className="hidden sm:inline">削除</span>
       </Button>
     </div>
   )
