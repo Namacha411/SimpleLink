@@ -116,7 +116,7 @@ function NewNoteContent() {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <main className="container py-6">
+      <main className="container px-4 md:px-6 py-4 md:py-6">
         <div className="max-w-2xl mx-auto">
           <div className="flex items-center gap-4 mb-6">
             <Link href="/">

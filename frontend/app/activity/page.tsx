@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext'
 import { Header } from '@/components/layout/Header'
 import { Sidebar } from '@/components/layout/Sidebar'
+import { BottomNav } from '@/components/layout/BottomNav'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ActivityCalendarWrapper } from '@/components/activity/ActivityCalendar'
 import { useActivityData } from '@/hooks/useActivity'
@@ -37,8 +38,8 @@ export default function ActivityPage() {
       <Header />
       <div className="flex">
         <Sidebar />
-        <main className="flex-1 p-6">
-          <div className="max-w-4xl mx-auto">
+        <main className="flex-1 p-4 md:p-6 pb-20 md:pb-6 overflow-x-hidden">
+          <div className="max-w-2xl md:max-w-4xl mx-auto">
             <h1 className="text-2xl font-bold mb-6">アクティビティ</h1>
 
             <div className="grid gap-4 md:grid-cols-2 mb-6">
@@ -85,15 +86,15 @@ export default function ActivityPage() {
                   </div>
                 )}
                 {!isLoading && !isError && data && (
-                  <div className="flex justify-center">
-                    <ActivityCalendarWrapper activities={data.activities} />
-                  </div>
+                  <ActivityCalendarWrapper activities={data.activities} />
                 )}
               </CardContent>
             </Card>
           </div>
         </main>
       </div>
+
+      <BottomNav />
     </div>
   )
 }

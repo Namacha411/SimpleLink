@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { useAuth } from '@/contexts/AuthContext'
 import { Header } from '@/components/layout/Header'
 import { Sidebar } from '@/components/layout/Sidebar'
+import { BottomNav } from '@/components/layout/BottomNav'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 
 export default function SettingsPage() {
@@ -53,7 +54,7 @@ export default function SettingsPage() {
       <Header />
       <div className="flex">
         <Sidebar />
-        <main className="flex-1 p-6">
+        <main className="flex-1 p-4 md:p-6 pb-20 md:pb-6">
           <div className="max-w-2xl mx-auto">
             <h1 className="text-2xl font-bold mb-6">設定</h1>
 
@@ -72,6 +73,8 @@ export default function SettingsPage() {
           </div>
         </main>
       </div>
+
+      <BottomNav />
     </div>
   )
 }

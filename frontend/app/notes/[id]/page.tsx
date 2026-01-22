@@ -44,7 +44,7 @@ export default function NoteDetailPage() {
     return (
       <div className="min-h-screen bg-background">
         <Header />
-        <main className="container py-6">
+        <main className="container px-4 md:px-6 py-4 md:py-6">
           <div className="max-w-2xl mx-auto text-center">
             <p className="text-destructive mb-4">ノートが見つかりません</p>
             <Link href="/">
@@ -76,7 +76,7 @@ export default function NoteDetailPage() {
     return (
       <div className="min-h-screen bg-background">
         <Header />
-        <main className="container py-6">
+        <main className="container px-4 md:px-6 py-4 md:py-6">
           <div className="max-w-2xl mx-auto">
             <div className="flex items-center gap-4 mb-6">
               <Button variant="ghost" size="sm" onClick={() => setIsEditing(false)}>
@@ -94,7 +94,7 @@ export default function NoteDetailPage() {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <main className="container py-6">
+      <main className="container px-4 md:px-6 py-4 md:py-6">
         <div className="max-w-2xl mx-auto">
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-4">

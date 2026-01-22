@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext'
 import { Header } from '@/components/layout/Header'
 import { Sidebar } from '@/components/layout/Sidebar'
+import { BottomNav } from '@/components/layout/BottomNav'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { SearchResults } from '@/components/search/SearchResults'
@@ -79,7 +80,7 @@ function SearchContent() {
       <Header />
       <div className="flex">
         <Sidebar />
-        <main className="flex-1 p-6">
+        <main className="flex-1 p-4 md:p-6 pb-20 md:pb-6">
           <div className="max-w-2xl mx-auto">
             <h1 className="text-2xl font-bold mb-6">検索</h1>
 
@@ -117,6 +118,8 @@ function SearchContent() {
           </div>
         </main>
       </div>
+
+      <BottomNav />
     </div>
   )
 }

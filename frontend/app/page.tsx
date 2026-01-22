@@ -7,6 +7,7 @@ import { HelpCircle, SquarePen } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { Header } from '@/components/layout/Header'
 import { Sidebar } from '@/components/layout/Sidebar'
+import { BottomNav } from '@/components/layout/BottomNav'
 import { Timeline } from '@/components/timeline/Timeline'
 import { Button } from '@/components/ui/button'
 
@@ -37,7 +38,7 @@ export default function Home() {
       <Header />
       <div className="flex">
         <Sidebar />
-        <main className="flex-1 p-6">
+        <main className="flex-1 p-4 md:p-6 pb-20 md:pb-6">
           <div className="max-w-2xl mx-auto">
             <div className="flex items-center justify-end mb-4 md:hidden">
               <Link href="/notes/new">
@@ -54,12 +55,14 @@ export default function Home() {
 
       {/* Help Button */}
       <button
-        className="fixed bottom-6 right-6 w-12 h-12 bg-blue-500 hover:bg-blue-600 text-white rounded-full shadow-lg flex items-center justify-center transition-colors"
+        className="fixed bottom-20 md:bottom-6 right-4 md:right-6 w-12 h-12 bg-blue-500 hover:bg-blue-600 text-white rounded-full shadow-lg flex items-center justify-center transition-colors z-40"
         title="ヘルプ"
         onClick={() => alert('ヘルプ機能は準備中です')}
       >
         <HelpCircle className="w-6 h-6" />
       </button>
+
+      <BottomNav />
     </div>
   )
 }
