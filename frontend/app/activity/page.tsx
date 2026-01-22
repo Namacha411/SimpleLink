@@ -9,6 +9,16 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ActivityCalendarWrapper } from '@/components/activity/ActivityCalendar'
 import { useActivityData } from '@/hooks/useActivity'
 
+/**
+ * Renders the activity dashboard for authenticated users.
+ *
+ * Shows a full-screen loading indicator while authentication is in progress. If authentication completes with no user, navigates to `/login` and renders nothing. For authenticated users, displays the header, sidebar, summary cards (total notes and active days) and a notes creation history card that:
+ * - shows a loading placeholder while activity data is loading,
+ * - shows an error message when activity data fails to load,
+ * - shows the activity calendar when data is available.
+ *
+ * @returns A React element containing the activity dashboard for authenticated users, a full-screen loading indicator while auth is loading, or `null` if no user is present after loading.
+ */
 export default function ActivityPage() {
   const { user, loading } = useAuth()
   const router = useRouter()

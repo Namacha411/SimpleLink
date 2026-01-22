@@ -30,6 +30,12 @@ const theme = {
   dark: ['#161b22', '#0e4429', '#006d32', '#26a641', '#39d353'],
 }
 
+/**
+ * Render an activity heatmap calendar using the provided activity day records with localized labels and a compact theme.
+ *
+ * @param activities - Array of activity day records to display in the calendar
+ * @returns A JSX element rendering the activity calendar configured with the given activities, localized labels, theme, and compact sizing
+ */
 export function ActivityCalendarWrapper({ activities }: ActivityCalendarWrapperProps) {
   return (
     <ActivityCalendar
