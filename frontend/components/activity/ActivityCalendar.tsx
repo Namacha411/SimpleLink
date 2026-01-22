@@ -36,9 +36,9 @@ export function ActivityCalendarWrapper({ activities }: ActivityCalendarWrapperP
       data={activities}
       labels={labels}
       theme={theme}
-      blockSize={12}
-      blockMargin={4}
-      fontSize={14}
+      blockSize={10}
+      blockMargin={3}
+      fontSize={12}
       showWeekdayLabels
     />
   )
