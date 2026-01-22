@@ -131,9 +131,8 @@ docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml ps
 
 | ポート | サービス | 用途 |
 |--------|----------|------|
-| 8000 | Kong | API Gateway (HTTP) |
+| 8000 | Kong | API Gateway (HTTP) / Studio ダッシュボード |
 | 8443 | Kong | API Gateway (HTTPS) |
-| 3000 | Studio | ダッシュボード |
 | 9000 | Inbucket | メール確認 Web UI（開発モードのみ） |
 | 2500 | Inbucket | SMTP（開発モードのみ） |
 | 5555 | Meta | PostgreSQL メタデータ（開発モードのみ） |
