@@ -82,8 +82,7 @@ export function ActivityCalendarWrapper({ activities }: ActivityCalendarWrapperP
         blockSize={calendarSize.blockSize}
         blockMargin={calendarSize.blockMargin}
         fontSize={12}
-        hideMonthLabels={calendarSize.blockSize < 8}
-        hideColorLegend={false}
+        showMonthLabels={calendarSize.blockSize >= 8}
       />
     </div>
   )

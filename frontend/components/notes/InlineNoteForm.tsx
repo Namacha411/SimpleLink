@@ -1,16 +1,27 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useRef } from 'react'
 import { Send } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { useCreateNote } from '@/hooks/useNotes'
+import { RecentTags } from '@/components/tags/RecentTags'
 
 export function InlineNoteForm() {
   const [content, setContent] = useState('')
   const [isFocused, setIsFocused] = useState(false)
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   const createNote = useCreateNote()
+
+  const handleTagClick = useCallback((tag: string) => {
+    const tagText = `#${tag} `
+    setContent((prev) => {
+      const needsSpace = prev.length > 0 && !prev.endsWith(' ') && !prev.endsWith('\n')
+      return needsSpace ? `${prev} ${tagText}` : `${prev}${tagText}`
+    })
+    textareaRef.current?.focus()
+  }, [])
 
   const isLoading = createNote.isPending
   const canSubmit = content.trim().length > 0 && !isLoading
@@ -42,7 +53,11 @@ export function InlineNoteForm() {
 
   return (
     <form onSubmit={handleSubmit} className="bg-card border border-border rounded-lg p-4 mb-6">
+      <div className="mb-3">
+        <RecentTags onTagClick={handleTagClick} limit={8} />
+      </div>
       <Textarea
+        ref={textareaRef}
         value={content}
         onChange={(e) => setContent(e.target.value)}
         onFocus={() => setIsFocused(true)}

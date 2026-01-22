@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { SearchResults } from '@/components/search/SearchResults'
 import { useSearchNotes } from '@/hooks/useSearch'
+import { RecentTags } from '@/components/tags/RecentTags'
 import type { SearchType } from '@/types/search'
 
 function SearchContent() {
@@ -75,6 +76,13 @@ function SearchContent() {
     updateURL(query, type)
   }
 
+  const handleTagClick = (tag: string) => {
+    setInputValue(tag)
+    setQuery(tag)
+    setSearchType('tag')
+    updateURL(tag, 'tag')
+  }
+
   return (
     <div className="min-h-screen bg-background">
       <Header />
@@ -104,6 +112,11 @@ function SearchContent() {
                     {type.label}
                   </Button>
                 ))}
+              </div>
+
+              <div className="mt-4">
+                <p className="text-xs text-muted-foreground mb-2">最近使ったタグ</p>
+                <RecentTags onTagClick={handleTagClick} limit={10} />
               </div>
             </div>
 
