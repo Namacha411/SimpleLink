@@ -1,18 +1,18 @@
 {
   "permissions": {
-    "allow": [
-      "Bash(docker compose:*)",
-      "Bash(test -f:*)",
-      "Bash(docker exec:*)",
-      "Bash(test:*)",
-      "Bash(dir:*)",
-      "WebFetch(domain:docs.docker.com)",
-      "Bash(npm install:*)",
-      "Bash(npm run build:*)",
-      "Bash(npx playwright test --reporter=list)",
-      "Bash(docker ps:*)",
-      "Bash(docker restart:*)",
-      "Bash(curl:*)"
+    "ask": [
+      "Bash(rm:*)",
+      "Bash(git push:*)",
+      "Bash(git push --force:*)",
+      "Bash(git branch -D:*)",
+      "Bash(git tag -d:*)",
+      "Bash(git reset --hard:*)",
+      "Bash(curl:*)",
+      "Bash(wget:*)",
+      "Bash(docker rm:*)",
+      "Bash(docker rmi:*)",
+      "Bash(npm uninstall:*)",
+      "WebFetch"
     ]
   }
 }
