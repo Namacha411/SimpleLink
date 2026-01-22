@@ -85,7 +85,7 @@ export default function ActivityPage() {
                   </div>
                 )}
                 {!isLoading && !isError && data && (
-                  <div className="overflow-x-auto">
+                  <div className="flex justify-center">
                     <ActivityCalendarWrapper activities={data.activities} />
                   </div>
                 )}
