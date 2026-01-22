@@ -15,7 +15,7 @@ export function InlineNoteForm() {
   const isLoading = createNote.isPending
   const canSubmit = content.trim().length > 0 && !isLoading
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = useCallback(async (e: React.FormEvent) => {
     e.preventDefault()
 
     if (!canSubmit) return
@@ -29,16 +29,16 @@ export function InlineNoteForm() {
     } catch (error) {
       console.error('Failed to save note:', error)
     }
-  }
+  }, [canSubmit, content, createNote])
 
   const handleKeyDown = useCallback((e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if ((e.metaKey || e.ctrlKey) && e.key === 's') {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
       e.preventDefault()
       if (canSubmit) {
         handleSubmit(e as unknown as React.FormEvent)
       }
     }
-  }, [canSubmit])
+  }, [canSubmit, handleSubmit])
 
   return (
     <form onSubmit={handleSubmit} className="bg-card border border-border rounded-lg p-4 mb-6">
@@ -53,7 +53,7 @@ export function InlineNoteForm() {
 
       <div className="flex items-center justify-between mt-3 pt-3 border-t border-border">
         <p className="text-xs text-muted-foreground">
-          Markdown対応 | Cmd+Sで保存
+          Markdown対応 | Ctrl+Enterで投稿
         </p>
         <Button
           type="submit"
