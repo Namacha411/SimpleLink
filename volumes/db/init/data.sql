@@ -90,33 +90,37 @@ CREATE POLICY "users_delete_own_notes"
   ON notes FOR UPDATE
   USING (auth.uid() = user_id);
 
--- 画像アップロード用バケット作成
+-- 添付ファイル用バケット作成
 INSERT INTO storage.buckets (id, name, public)
-VALUES ('note-images', 'note-images', true)
+VALUES ('note-attachments', 'note-attachments', true)
 ON CONFLICT (id) DO NOTHING;
 
 -- 既存のストレージポリシーを削除
+DROP POLICY IF EXISTS "users_upload_own_attachments" ON storage.objects;
+DROP POLICY IF EXISTS "anyone_view_attachments" ON storage.objects;
+DROP POLICY IF EXISTS "users_delete_own_attachments" ON storage.objects;
+-- 旧ポリシーも削除
 DROP POLICY IF EXISTS "users_upload_own_images" ON storage.objects;
 DROP POLICY IF EXISTS "anyone_view_images" ON storage.objects;
 DROP POLICY IF EXISTS "users_delete_own_images" ON storage.objects;
 
 -- アップロード権限（自分のフォルダのみ）
-CREATE POLICY "users_upload_own_images"
+CREATE POLICY "users_upload_own_attachments"
   ON storage.objects FOR INSERT
   WITH CHECK (
-    bucket_id = 'note-images' AND
+    bucket_id = 'note-attachments' AND
     auth.uid()::text = (storage.foldername(name))[1]
   );
 
--- 閲覧権限（すべての画像）
-CREATE POLICY "anyone_view_images"
+-- 閲覧権限（すべての添付ファイル）
+CREATE POLICY "anyone_view_attachments"
   ON storage.objects FOR SELECT
-  USING (bucket_id = 'note-images');
+  USING (bucket_id = 'note-attachments');
 
--- 削除権限（自分の画像のみ）
-CREATE POLICY "users_delete_own_images"
+-- 削除権限（自分の添付ファイルのみ）
+CREATE POLICY "users_delete_own_attachments"
   ON storage.objects FOR DELETE
   USING (
-    bucket_id = 'note-images' AND
+    bucket_id = 'note-attachments' AND
     auth.uid()::text = (storage.foldername(name))[1]
   );
