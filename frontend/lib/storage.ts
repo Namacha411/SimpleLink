@@ -88,10 +88,11 @@ export function generateMarkdownForFile(
 function generateUniqueFilename(originalName: string): string {
   const timestamp = Date.now()
   const randomStr = Math.random().toString(36).substring(2, 8)
-  const ext = (originalName.split('.').pop() || '').toLowerCase()
+  const lastDotIndex = originalName.lastIndexOf('.')
+  const ext = lastDotIndex > 0 ? originalName.slice(lastDotIndex + 1).toLowerCase() : ''
   // Supabase Storage only supports ASCII characters in paths
   // Use timestamp and random string as the main identifier
-  return `file_${timestamp}_${randomStr}.${ext}`
+  return ext ? `file_${timestamp}_${randomStr}.${ext}` : `file_${timestamp}_${randomStr}`
 }
 
 export interface UploadResult {

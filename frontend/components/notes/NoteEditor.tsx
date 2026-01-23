@@ -24,11 +24,17 @@ export function NoteEditor({
   autoFocus = false,
 }: NoteEditorProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const contentRef = useRef(content)
   const { upload, isUploading, error, clearError } = useFileUpload()
 
+  useEffect(() => {
+    contentRef.current = content
+  }, [content])
+
   const insertMarkdown = useCallback((markdown: string) => {
-    onChange(content + (content.endsWith('\n') || content === '' ? '' : '\n') + markdown + '\n')
-  }, [content, onChange])
+    const currentContent = contentRef.current
+    onChange(currentContent + (currentContent.endsWith('\n') || currentContent === '' ? '' : '\n') + markdown + '\n')
+  }, [onChange])
 
   const handleFileUpload = useCallback(async (file: File) => {
     const result = await upload(file)
