@@ -37,6 +37,12 @@ services:
     volumes:
       # Always use a fresh database when developing
       - /var/lib/postgresql/data
+      # Custom app schema (notes table, etc.)
+      - ./volumes/db/init/data.sql:/docker-entrypoint-initdb.d/init-scripts/100-app-schema.sql
+      # Advanced search function
+      - ./volumes/db/init/advanced_search.sql:/docker-entrypoint-initdb.d/init-scripts/101-advanced-search.sql
+      # Tags function
+      - ./volumes/db/init/tags.sql:/docker-entrypoint-initdb.d/init-scripts/102-tags.sql
       # Seed data should be inserted last (alphabetical order)
       - ./dev/data.sql:/docker-entrypoint-initdb.d/seed.sql
   storage:

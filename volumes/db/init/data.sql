@@ -91,8 +91,8 @@ CREATE POLICY "users_delete_own_notes"
   USING (auth.uid() = user_id);
 
 -- 画像アップロード用バケット作成
-INSERT INTO storage.buckets (id, name, public)
-VALUES ('note-images', 'note-images', true)
+INSERT INTO storage.buckets (id, name)
+VALUES ('note-images', 'note-images')
 ON CONFLICT (id) DO NOTHING;
 
 -- 既存のストレージポリシーを削除

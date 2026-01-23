@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useState, useCallback } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
+import { HelpCircle } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { Header } from '@/components/layout/Header'
 import { Sidebar } from '@/components/layout/Sidebar'
@@ -9,7 +10,9 @@ import { BottomNav } from '@/components/layout/BottomNav'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { SearchResults } from '@/components/search/SearchResults'
+import { SearchFilters, SearchSyntaxHelp } from '@/components/search/SearchFilters'
 import { useSearchNotes } from '@/hooks/useSearch'
+import { useAdvancedSearch } from '@/hooks/useAdvancedSearch'
 import { RecentTags } from '@/components/tags/RecentTags'
 import type { SearchType } from '@/types/search'
 
@@ -24,8 +27,17 @@ function SearchContent() {
   const [inputValue, setInputValue] = useState(initialQuery)
   const [query, setQuery] = useState(initialQuery)
   const [searchType, setSearchType] = useState<SearchType>(initialType)
+  const [showSyntaxHelp, setShowSyntaxHelp] = useState(false)
 
-  const { data: notes, isLoading, isError } = useSearchNotes(query, searchType)
+  // Use appropriate search hook based on search type
+  const isAdvancedMode = searchType === 'advanced'
+
+  // Only enable the hook that's actually being used to avoid cache conflicts
+  const basicSearch = useSearchNotes(isAdvancedMode ? '' : query, searchType)
+  const advancedSearch = useAdvancedSearch(isAdvancedMode ? query : '')
+
+  const { data: notes, isLoading, isError } = isAdvancedMode ? advancedSearch : basicSearch
+  const parsedQuery = isAdvancedMode ? advancedSearch.parsedQuery : null
 
   // Update URL when search params change
   const updateURL = useCallback((q: string, type: SearchType) => {
@@ -69,6 +81,7 @@ function SearchContent() {
     { value: 'fulltext', label: '全文' },
     { value: 'tag', label: 'タグ' },
     { value: 'title', label: 'タイトル' },
+    { value: 'advanced', label: '高度な検索' },
   ]
 
   const handleTypeChange = (type: SearchType) => {
@@ -95,13 +108,15 @@ function SearchContent() {
             <div className="space-y-4">
               <Input
                 type="text"
-                placeholder="検索キーワードを入力..."
+                placeholder={isAdvancedMode
+                  ? "例: keyword AND #tag date:>2024-01-01"
+                  : "検索キーワードを入力..."}
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 className="w-full"
               />
 
-              <div className="flex gap-2">
+              <div className="flex gap-2 flex-wrap items-center">
                 {searchTypes.map((type) => (
                   <Button
                     key={type.value}
@@ -112,7 +127,33 @@ function SearchContent() {
                     {type.label}
                   </Button>
                 ))}
+
+                {isAdvancedMode && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowSyntaxHelp(!showSyntaxHelp)}
+                    className="ml-auto"
+                  >
+                    <HelpCircle className="h-4 w-4 mr-1" />
+                    構文ヘルプ
+                  </Button>
+                )}
               </div>
+
+              {isAdvancedMode && showSyntaxHelp && (
+                <SearchSyntaxHelp />
+              )}
+
+              {isAdvancedMode && parsedQuery && parsedQuery.filters.length > 0 && (
+                <SearchFilters filters={parsedQuery.filters} />
+              )}
+
+              {isAdvancedMode && parsedQuery && !parsedQuery.isValid && (
+                <div className="text-sm text-destructive bg-destructive/10 p-3 rounded-lg">
+                  検索構文エラー: {parsedQuery.errorMessage}
+                </div>
+              )}
 
               <div className="mt-4">
                 <p className="text-xs text-muted-foreground mb-2">最近使ったタグ</p>

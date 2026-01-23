@@ -17,3 +17,6 @@ BEGIN
   LIMIT p_limit;
 END;
 $$ LANGUAGE plpgsql STABLE;
+
+-- Grant execute permission to authenticated users
+GRANT EXECUTE ON FUNCTION get_recent_tags TO authenticated;
