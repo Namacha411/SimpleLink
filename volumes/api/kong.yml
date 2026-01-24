@@ -295,6 +295,7 @@ services:
             - apikey
             - x-client-info
             - Range
+            - x-supabase-api-version
           exposed_headers:
             - Content-Length
             - Content-Range

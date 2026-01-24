@@ -91,7 +91,7 @@ CREATE POLICY "users_delete_own_notes"
   USING (auth.uid() = user_id);
   
 -- 添付ファイル用バケット作成
-INSERT INTO storage.buckets (id, name)
+INSERT INTO storage.buckets (id, name, public)
 VALUES ('note-attachments', 'note-attachments', true)
 ON CONFLICT (id) DO NOTHING;
 
