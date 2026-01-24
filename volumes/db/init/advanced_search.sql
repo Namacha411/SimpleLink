@@ -2,7 +2,6 @@
 -- Supports keywords, tags, date filtering with AND/OR operators
 
 CREATE OR REPLACE FUNCTION search_notes_advanced(
-  p_user_id UUID,
   p_keywords TEXT[] DEFAULT ARRAY[]::TEXT[],
   p_tags TEXT[] DEFAULT ARRAY[]::TEXT[],
   p_date_start TIMESTAMPTZ DEFAULT NULL,
@@ -24,6 +23,11 @@ DECLARE
   v_final_where TEXT;
   v_join_operator TEXT;
 BEGIN
+  -- Check authentication
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'Not authenticated';
+  END IF;
+
   -- Validate operator
   IF p_operator NOT IN ('AND', 'OR') THEN
     p_operator := 'AND';
@@ -31,7 +35,7 @@ BEGIN
 
   v_join_operator := ' ' || p_operator || ' ';
 
-  -- Build keyword conditions using full-text search
+  -- Build keyword conditions using ILIKE pattern matching
   FOREACH v_keyword IN ARRAY p_keywords
   LOOP
     IF v_keyword IS NOT NULL AND v_keyword <> '' THEN
@@ -89,10 +93,10 @@ BEGIN
     v_final_where := v_final_where || ' AND ' || array_to_string(v_date_conditions, ' AND ');
   END IF;
 
-  -- Execute the dynamic query
+  -- Execute the dynamic query using auth.uid() for security
   RETURN QUERY EXECUTE format(
     'SELECT * FROM notes WHERE user_id = %L AND deleted_at IS NULL AND %s ORDER BY created_at DESC',
-    p_user_id,
+    auth.uid(),
     v_final_where
   );
 END;

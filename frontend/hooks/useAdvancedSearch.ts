@@ -187,7 +187,7 @@ export function filtersToParams(filters: ParsedFilter[]): AdvancedSearchParams {
           dateEnd = filter.value
         } else if (filter.comparison === '=') {
           // For exact date match, search within that day
-          dateStart = filter.value
+          dateStart = filter.value + 'T00:00:00.000Z'
           dateEnd = filter.value + 'T23:59:59.999Z'
         }
         break
@@ -224,8 +224,6 @@ export function useAdvancedSearch(query: string) {
       // Parse query directly inside queryFn to avoid stale closure references
       const parsed = parseQuery(query)
       const params = filtersToParams(parsed.filters)
-      console.log('[useAdvancedSearch] Parsed query:', parsed)
-      console.log('[useAdvancedSearch] Converted params:', params)
 
       // Check if we have any actual filters
       const hasFilters =
@@ -238,16 +236,19 @@ export function useAdvancedSearch(query: string) {
         return [] as Note[]
       }
 
-      const userId = (await supabase.auth.getUser()).data.user?.id
+      // Check authentication - return empty if not authenticated
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) {
+        return [] as Note[]
+      }
+
       const rpcParams = {
-        p_user_id: userId,
         p_keywords: params.keywords,
         p_tags: params.tags,
         p_date_start: params.dateStart || null,
         p_date_end: params.dateEnd || null,
         p_operator: params.operator
       }
-      console.log('[useAdvancedSearch] RPC params:', rpcParams)
 
       const { data, error } = await supabase.rpc('search_notes_advanced', rpcParams)
 

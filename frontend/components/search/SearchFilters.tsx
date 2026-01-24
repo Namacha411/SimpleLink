@@ -14,7 +14,7 @@ function getFilterLabel(filter: ParsedFilter): string {
       return filter.value
     case 'tag':
       return `#${filter.value}`
-    case 'date':
+    case 'date': {
       const comparisonLabels: Record<string, string> = {
         '=': '',
         '>': '以降: ',
@@ -23,6 +23,7 @@ function getFilterLabel(filter: ParsedFilter): string {
         '<=': '以前: '
       }
       return `${comparisonLabels[filter.comparison || '=']}${filter.value}`
+    }
     default:
       return filter.value
   }
