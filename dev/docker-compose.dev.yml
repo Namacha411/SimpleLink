@@ -48,3 +48,26 @@ services:
   storage:
     volumes:
       - /var/lib/storage
+
+  storage-init:
+    container_name: supabase-storage-init
+    image: supabase/postgres:15.8.1.085
+    depends_on:
+      storage:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGPORT: ${POSTGRES_PORT}
+      PGDATABASE: ${POSTGRES_DB}
+      PGUSER: supabase_admin
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./volumes/db/init/storage-init.sql:/storage-init.sql:ro
+    entrypoint: >
+      /bin/sh -c "
+      echo 'Initializing storage buckets and policies...' &&
+      sleep 3 &&
+      psql -f /storage-init.sql &&
+      echo 'Storage initialization complete'
+      "
+    restart: "no"

@@ -89,38 +89,5 @@ CREATE POLICY "users_update_own_notes"
 CREATE POLICY "users_delete_own_notes"
   ON notes FOR UPDATE
   USING (auth.uid() = user_id);
-  
--- 添付ファイル用バケット作成
-INSERT INTO storage.buckets (id, name, public)
-VALUES ('note-attachments', 'note-attachments', true)
-ON CONFLICT (id) DO NOTHING;
 
--- 既存のストレージポリシーを削除
-DROP POLICY IF EXISTS "users_upload_own_attachments" ON storage.objects;
-DROP POLICY IF EXISTS "anyone_view_attachments" ON storage.objects;
-DROP POLICY IF EXISTS "users_delete_own_attachments" ON storage.objects;
--- 旧ポリシーも削除
-DROP POLICY IF EXISTS "users_upload_own_images" ON storage.objects;
-DROP POLICY IF EXISTS "anyone_view_images" ON storage.objects;
-DROP POLICY IF EXISTS "users_delete_own_images" ON storage.objects;
-
--- アップロード権限（自分のフォルダのみ）
-CREATE POLICY "users_upload_own_attachments"
-  ON storage.objects FOR INSERT
-  WITH CHECK (
-    bucket_id = 'note-attachments' AND
-    auth.uid()::text = (storage.foldername(name))[1]
-  );
-
--- 閲覧権限（すべての添付ファイル）
-CREATE POLICY "anyone_view_attachments"
-  ON storage.objects FOR SELECT
-  USING (bucket_id = 'note-attachments');
-
--- 削除権限（自分の添付ファイルのみ）
-CREATE POLICY "users_delete_own_attachments"
-  ON storage.objects FOR DELETE
-  USING (
-    bucket_id = 'note-attachments' AND
-    auth.uid()::text = (storage.foldername(name))[1]
-  );
+-- NOTE: Storage関連のSQLは storage-init.sql に移動し、dev環境では自動実行されます

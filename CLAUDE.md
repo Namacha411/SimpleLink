@@ -128,6 +128,16 @@ All configuration is centralized in `.env`:
 - Use TLS/SSL with proper certificates
 - Consider using S3 for storage (`docker-compose.s3.yml`)
 
+### Storage Initialization (Development)
+
+Dev環境では、Storageバケットとポリシーは`storage-init`コンテナによって自動的に初期化されます：
+
+- `docker compose up`実行時、Storageサービスのhealthcheck完了後に自動実行
+- 作成されるバケット: `note-attachments`（公開バケット）
+- RLSポリシー: ユーザーは自分のフォルダのみアップロード/削除可能
+
+**本番環境の場合**: `volumes/db/init/storage-init.sql`を参考に手動でセットアップしてください。
+
 ### Ports
 
 Key exposed ports:
