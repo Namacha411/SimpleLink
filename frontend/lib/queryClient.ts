@@ -16,5 +16,6 @@ export const noteKeys = {
   details: () => [...noteKeys.all, 'detail'] as const,
   detail: (id: string) => [...noteKeys.details(), id] as const,
   search: (query: string, type: string) => [...noteKeys.all, 'search', type, query] as const,
+  advancedSearch: (query: string) => [...noteKeys.all, 'search', 'advanced', query] as const,
   activity: () => [...noteKeys.all, 'activity'] as const,
 }

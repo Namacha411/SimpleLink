@@ -37,8 +37,37 @@ services:
     volumes:
       # Always use a fresh database when developing
       - /var/lib/postgresql/data
+      # Custom app schema (notes table, etc.)
+      - ./volumes/db/init/data.sql:/docker-entrypoint-initdb.d/init-scripts/100-app-schema.sql
+      # Advanced search function
+      - ./volumes/db/init/advanced_search.sql:/docker-entrypoint-initdb.d/init-scripts/101-advanced-search.sql
+      # Tags function
+      - ./volumes/db/init/tags.sql:/docker-entrypoint-initdb.d/init-scripts/102-tags.sql
       # Seed data should be inserted last (alphabetical order)
       - ./dev/data.sql:/docker-entrypoint-initdb.d/seed.sql
   storage:
     volumes:
       - /var/lib/storage
+
+  storage-init:
+    container_name: supabase-storage-init
+    image: supabase/postgres:15.8.1.085
+    depends_on:
+      storage:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGPORT: ${POSTGRES_PORT}
+      PGDATABASE: ${POSTGRES_DB}
+      PGUSER: supabase_admin
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./volumes/db/init/storage-init.sql:/storage-init.sql:ro
+    entrypoint: >
+      /bin/sh -c "
+      echo 'Initializing storage buckets and policies...' &&
+      sleep 3 &&
+      psql -f /storage-init.sql &&
+      echo 'Storage initialization complete'
+      "
+    restart: "no"
