@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState } from 'react'
 import { User } from '@supabase/supabase-js'
+import { useQueryClient } from '@tanstack/react-query'
 import { createClient } from '@/lib/supabase'
 
 type AuthContextType = {
@@ -18,6 +19,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
   const supabase = createClient()
+  const queryClient = useQueryClient()
 
   useEffect(() => {
     // 初回認証状態チェック
@@ -55,6 +57,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signOut = async () => {
     const { error } = await supabase.auth.signOut()
     if (error) throw error
+    queryClient.clear()  // Clear all React Query cache to prevent data leakage
   }
 
   return (

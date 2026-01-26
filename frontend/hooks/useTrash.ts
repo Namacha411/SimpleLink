@@ -11,9 +11,13 @@ export function useDeletedNotes() {
   return useQuery({
     queryKey: [...noteKeys.all, 'deleted'],
     queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) throw new Error('Not authenticated')
+
       const { data, error } = await supabase
         .from('notes')
         .select('*')
+        .eq('user_id', user.id)
         .not('deleted_at', 'is', null)
         .order('deleted_at', { ascending: false })
 
@@ -29,10 +33,14 @@ export function useRestoreNote() {
 
   return useMutation({
     mutationFn: async (id: string) => {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) throw new Error('Not authenticated')
+
       const { error } = await supabase
         .from('notes')
         .update({ deleted_at: null })
         .eq('id', id)
+        .eq('user_id', user.id)
 
       if (error) throw error
     },
@@ -48,10 +56,14 @@ export function usePermanentDelete() {
 
   return useMutation({
     mutationFn: async (id: string) => {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) throw new Error('Not authenticated')
+
       const { error } = await supabase
         .from('notes')
         .delete()
         .eq('id', id)
+        .eq('user_id', user.id)
 
       if (error) throw error
     },

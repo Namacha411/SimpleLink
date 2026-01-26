@@ -16,9 +16,13 @@ export function useSearchNotes(query: string, type: SearchType) {
         return [] as Note[]
       }
 
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) throw new Error('Not authenticated')
+
       let queryBuilder = supabase
         .from('notes')
         .select('*')
+        .eq('user_id', user.id)
         .is('deleted_at', null)
 
       switch (type) {

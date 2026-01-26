@@ -12,9 +12,13 @@ export function useNotes() {
   return useQuery({
     queryKey: noteKeys.lists(),
     queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) throw new Error('Not authenticated')
+
       const { data, error } = await supabase
         .from('notes')
         .select('*')
+        .eq('user_id', user.id)
         .is('deleted_at', null)
         .order('created_at', { ascending: false })
 
@@ -31,10 +35,14 @@ export function useNote(id: string) {
   return useQuery({
     queryKey: noteKeys.detail(id),
     queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) throw new Error('Not authenticated')
+
       const { data, error } = await supabase
         .from('notes')
         .select('*')
         .eq('id', id)
+        .eq('user_id', user.id)
         .is('deleted_at', null)
         .single()
 
@@ -52,10 +60,14 @@ export function useNoteIncludingDeleted(id: string | null | undefined) {
   return useQuery({
     queryKey: [...noteKeys.detail(id ?? ''), 'including-deleted'],
     queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) throw new Error('Not authenticated')
+
       const { data, error } = await supabase
         .from('notes')
         .select('*')
         .eq('id', id!)
+        .eq('user_id', user.id)
         .single()
 
       if (error) throw error
