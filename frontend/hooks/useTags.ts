@@ -3,17 +3,29 @@
 import { useQuery } from '@tanstack/react-query'
 import { createClient } from '@/lib/supabase'
 
+/**
+ * Tag information with frequency and usage data.
+ */
 export interface TagInfo {
   tag: string
   frequency: number
   last_used: string
 }
 
+/**
+ * Query key factory for tag queries.
+ */
 export const tagKeys = {
   all: ['tags'] as const,
   recent: (limit: number) => [...tagKeys.all, 'recent', limit] as const,
 }
 
+/**
+ * Fetch recent tags with usage frequency.
+ *
+ * @param limit - Maximum number of tags to return
+ * @returns Query result with array of TagInfo objects
+ */
 export function useRecentTags(limit: number = 10) {
   const supabase = createClient()
 

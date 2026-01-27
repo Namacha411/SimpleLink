@@ -5,6 +5,11 @@ import { createClient } from '@/lib/supabase'
 import { noteKeys } from '@/lib/queryClient'
 import type { Note } from '@/types/notes'
 
+/**
+ * Fetch soft-deleted notes for trash view.
+ *
+ * @returns Query result with array of deleted Note objects
+ */
 export function useDeletedNotes() {
   const supabase = createClient()
 
@@ -23,6 +28,11 @@ export function useDeletedNotes() {
   })
 }
 
+/**
+ * Restore a soft-deleted note mutation.
+ *
+ * @returns Mutation function for restoring notes
+ */
 export function useRestoreNote() {
   const supabase = createClient()
   const queryClient = useQueryClient()
@@ -42,6 +52,13 @@ export function useRestoreNote() {
   })
 }
 
+/**
+ * Permanently delete a note mutation.
+ *
+ * Removes note from database entirely. Cannot be undone.
+ *
+ * @returns Mutation function for permanent deletion
+ */
 export function usePermanentDelete() {
   const supabase = createClient()
   const queryClient = useQueryClient()
@@ -61,6 +78,13 @@ export function usePermanentDelete() {
   })
 }
 
+/**
+ * Permanently delete all user's soft-deleted notes.
+ *
+ * Removes all deleted notes for the authenticated user.
+ *
+ * @returns Mutation function for bulk permanent deletion
+ */
 export function usePermanentDeleteAll() {
   const supabase = createClient()
   const queryClient = useQueryClient()

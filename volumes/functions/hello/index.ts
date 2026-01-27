@@ -4,6 +4,11 @@
 
 import { serve } from "https://deno.land/std@0.177.1/http/server.ts"
 
+/**
+ * Simple Edge Function that returns a greeting message.
+ *
+ * Used as a test function to verify the Edge Functions infrastructure is working.
+ */
 serve(async () => {
   return new Response(
     `"Hello from Edge Functions!"`,
