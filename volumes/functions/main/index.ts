@@ -6,6 +6,13 @@ console.log('main function started')
 const JWT_SECRET = Deno.env.get('JWT_SECRET')
 const VERIFY_JWT = Deno.env.get('VERIFY_JWT') === 'true'
 
+/**
+ * Extract Bearer token from Authorization header.
+ *
+ * @param req - HTTP request object
+ * @returns JWT token string
+ * @throws Error if authorization header is missing or malformed
+ */
 function getAuthToken(req: Request) {
   const authHeader = req.headers.get('authorization')
   if (!authHeader) {
@@ -18,6 +25,12 @@ function getAuthToken(req: Request) {
   return token
 }
 
+/**
+ * Verify JWT token signature.
+ *
+ * @param jwt - JWT token string to verify
+ * @returns true if token is valid, false otherwise
+ */
 async function verifyJWT(jwt: string): Promise<boolean> {
   const encoder = new TextEncoder()
   const secretKey = encoder.encode(JWT_SECRET)
@@ -30,6 +43,12 @@ async function verifyJWT(jwt: string): Promise<boolean> {
   return true
 }
 
+/**
+ * Main entry point for Edge Function router.
+ *
+ * Handles JWT verification and routes requests to appropriate function services.
+ * Creates Deno workers for each function execution with memory limits.
+ */
 serve(async (req: Request) => {
   if (req.method !== 'OPTIONS' && VERIFY_JWT) {
     try {

@@ -1,5 +1,8 @@
 import type { CreateNoteInput } from '@/types/notes'
 
+/**
+ * Parsed markdown file with frontmatter and content.
+ */
 interface ParsedNote {
   content: string
   frontmatter: {
@@ -11,6 +14,14 @@ interface ParsedNote {
   } | null
 }
 
+/**
+ * Parse YAML frontmatter from markdown content.
+ *
+ * Extracts metadata between --- delimiters.
+ *
+ * @param content - Full markdown content with optional frontmatter
+ * @returns Parsed content and frontmatter object
+ */
 function parseFrontmatter(content: string): ParsedNote {
   const frontmatterRegex = /^---\n([\s\S]*?)\n---\n/
   const match = content.match(frontmatterRegex)
@@ -40,6 +51,14 @@ function parseFrontmatter(content: string): ParsedNote {
   }
 }
 
+/**
+ * Parse markdown file content to note input.
+ *
+ * Extracts and parses frontmatter, returns only content.
+ *
+ * @param fileContent - Raw markdown file content
+ * @returns CreateNoteInput with parsed content
+ */
 export function parseMarkdownFile(fileContent: string): CreateNoteInput {
   const { content } = parseFrontmatter(fileContent)
 
@@ -48,6 +67,12 @@ export function parseMarkdownFile(fileContent: string): CreateNoteInput {
   }
 }
 
+/**
+ * Read file as text asynchronously.
+ *
+ * @param file - File to read
+ * @returns Promise resolving to file text content
+ */
 export async function readFileAsText(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
@@ -57,6 +82,14 @@ export async function readFileAsText(file: File): Promise<string> {
   })
 }
 
+/**
+ * Parse multiple markdown files for import.
+ *
+ * Only processes .md and .txt files.
+ *
+ * @param files - Array of files to parse
+ * @returns Promise resolving to array of CreateNoteInput objects
+ */
 export async function parseMultipleFiles(files: File[]): Promise<CreateNoteInput[]> {
   const results: CreateNoteInput[] = []
 

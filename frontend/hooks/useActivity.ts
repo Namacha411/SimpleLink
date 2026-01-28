@@ -4,12 +4,22 @@ import { useQuery } from '@tanstack/react-query'
 import { createClient } from '@/lib/supabase'
 import { noteKeys } from '@/lib/queryClient'
 
+/**
+ * Activity day data for GitHub-style activity calendar.
+ */
 export interface ActivityDay {
   date: string
   count: number
   level: 0 | 1 | 2 | 3 | 4
 }
 
+/**
+ * Calculate activity level based on count relative to max.
+ *
+ * @param count - Number of notes on a day
+ * @param maxCount - Maximum notes in any day
+ * @returns Activity level from 0 (none) to 4 (most)
+ */
 function calculateLevel(count: number, maxCount: number): 0 | 1 | 2 | 3 | 4 {
   if (count === 0) return 0
   if (maxCount === 0) return 0
@@ -20,13 +30,19 @@ function calculateLevel(count: number, maxCount: number): 0 | 1 | 2 | 3 | 4 {
   return 4
 }
 
+/**
+ * Hook for activity data over the past year.
+ *
+ * Fetches daily note counts and calculates activity levels for calendar display.
+ *
+ * @returns Query result with activity data, total notes, and active days
+ */
 export function useActivityData() {
   const supabase = createClient()
 
   return useQuery({
     queryKey: noteKeys.activity(),
     queryFn: async () => {
-      // Get date range for the past year
       const endDate = new Date()
       const startDate = new Date()
       startDate.setFullYear(startDate.getFullYear() - 1)
@@ -40,7 +56,6 @@ export function useActivityData() {
 
       if (error) throw error
 
-      // Count notes by date
       const countByDate: Record<string, number> = {}
 
       for (const note of data || []) {
@@ -48,7 +63,6 @@ export function useActivityData() {
         countByDate[date] = (countByDate[date] || 0) + 1
       }
 
-      // Generate all dates in the range
       const activities: ActivityDay[] = []
       const current = new Date(startDate)
       const maxCount = Math.max(...Object.values(countByDate), 0)

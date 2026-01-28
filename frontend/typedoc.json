@@ -1,0 +1,42 @@
+{
+  "entryPointStrategy": "expand",
+  "entryPoints": [
+    "hooks",
+    "lib",
+    "types",
+    "contexts",
+    "stores"
+  ],
+  "exclude": [
+    "node_modules",
+    ".next",
+    "dist",
+    "docs/api",
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/*.spec.ts",
+    "**/*.spec.tsx"
+  ],
+  "out": "docs/api",
+  "plugin": ["typedoc-plugin-markdown"],
+  "readme": "none",
+  "theme": "markdown",
+  "excludePrivate": true,
+  "excludeProtected": true,
+  "categorizeByGroup": true,
+  "kindSortOrder": [
+    "Document",
+    "Module",
+    "Namespace",
+    "Enum",
+    "EnumMember",
+    "Class",
+    "Interface",
+    "TypeAlias",
+    "Constructor",
+    "Property",
+    "Method",
+    "Function",
+    "Variable"
+  ]
+}
