@@ -16,9 +16,13 @@ export function useNotes() {
   return useQuery({
     queryKey: noteKeys.lists(),
     queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) throw new Error('Not authenticated')
+
       const { data, error } = await supabase
         .from('notes')
         .select('*')
+        .eq('user_id', user.id)
         .is('deleted_at', null)
         .order('created_at', { ascending: false })
 
@@ -40,10 +44,14 @@ export function useNote(id: string) {
   return useQuery({
     queryKey: noteKeys.detail(id),
     queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) throw new Error('Not authenticated')
+
       const { data, error } = await supabase
         .from('notes')
         .select('*')
         .eq('id', id)
+        .eq('user_id', user.id)
         .is('deleted_at', null)
         .single()
 
@@ -68,10 +76,14 @@ export function useNoteIncludingDeleted(id: string | null | undefined) {
   return useQuery({
     queryKey: [...noteKeys.detail(id ?? ''), 'including-deleted'],
     queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) throw new Error('Not authenticated')
+
       const { data, error } = await supabase
         .from('notes')
         .select('*')
         .eq('id', id!)
+        .eq('user_id', user.id)
         .single()
 
       if (error) throw error
@@ -136,10 +148,14 @@ export function useUpdateNote() {
 
   return useMutation({
     mutationFn: async ({ id, input }: { id: string; input: UpdateNoteInput }) => {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) throw new Error('Not authenticated')
+
       const { data, error } = await supabase
         .from('notes')
         .update({ content: input.content, updated_at: new Date().toISOString() })
         .eq('id', id)
+        .eq('user_id', user.id)
         .select()
         .single()
 
@@ -167,10 +183,15 @@ export function useDeleteNote() {
 
   return useMutation({
     mutationFn: async (id: string) => {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) throw new Error('Not authenticated')
+
+      // First verify the note exists and belongs to the user
       const { data: existingNote, error: fetchError } = await supabase
         .from('notes')
         .select('id')
         .eq('id', id)
+        .eq('user_id', user.id)
         .is('deleted_at', null)
         .single()
 
@@ -182,6 +203,7 @@ export function useDeleteNote() {
         .from('notes')
         .update({ deleted_at: new Date().toISOString() })
         .eq('id', id)
+        .eq('user_id', user.id)
 
       if (error) {
         throw new Error(error.message || 'Failed to delete note')
