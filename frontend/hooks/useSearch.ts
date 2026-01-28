@@ -6,6 +6,15 @@ import { noteKeys } from '@/lib/queryClient'
 import type { Note } from '@/types/notes'
 import type { SearchType } from '@/types/search'
 
+/**
+ * Hook for searching notes with different search types.
+ *
+ * Supports full-text search, tag search, and title search.
+ *
+ * @param query - Search query string
+ * @param type - Search type (fulltext, tag, or title)
+ * @returns Query result with array of matching Note objects
+ */
 export function useSearchNotes(query: string, type: SearchType) {
   const supabase = createClient()
 
@@ -27,18 +36,15 @@ export function useSearchNotes(query: string, type: SearchType) {
 
       switch (type) {
         case 'fulltext':
-          // PostgreSQL full-text search using to_tsvector
           queryBuilder = queryBuilder.textSearch('content', query, {
             type: 'websearch',
             config: 'english',
           })
           break
         case 'tag':
-          // Search for hashtags in content
           queryBuilder = queryBuilder.ilike('content', `%#${query.replace(/^#/, '')}%`)
           break
         case 'title':
-          // Search in title_extracted column or content starting with #
           queryBuilder = queryBuilder.ilike('content', `%# ${query}%`)
           break
       }

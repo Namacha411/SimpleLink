@@ -1,5 +1,10 @@
 import { create } from 'zustand'
 
+/**
+ * Note editor state.
+ *
+ * Manages draft content and editing state for note editor.
+ */
 interface NoteState {
   draftContent: string
   editingNoteId: string | null
@@ -8,6 +13,11 @@ interface NoteState {
   clearDraft: () => void
 }
 
+/**
+ * Zustand store for note editor state.
+ *
+ * Provides draft content persistence and editing ID management.
+ */
 export const useNoteStore = create<NoteState>((set) => ({
   draftContent: '',
   editingNoteId: null,

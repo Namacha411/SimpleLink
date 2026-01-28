@@ -7,12 +7,22 @@ import { noteKeys } from '@/lib/queryClient'
 import { parseMultipleFiles } from '@/lib/import'
 import type { CreateNoteInput } from '@/types/notes'
 
+/**
+ * Result of import operation with success/failure counts.
+ */
 interface ImportResult {
   success: number
   failed: number
   total: number
 }
 
+/**
+ * Hook for importing notes from files.
+ *
+ * Supports importing multiple markdown files with preview functionality.
+ *
+ * @returns Import state and functions
+ */
 export function useImportNotes() {
   const supabase = createClient()
   const queryClient = useQueryClient()

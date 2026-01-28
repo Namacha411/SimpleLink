@@ -6,6 +6,11 @@ import { noteKeys } from '@/lib/queryClient'
 import { notesToZip, downloadBlob, downloadMarkdown } from '@/lib/export'
 import type { Note } from '@/types/notes'
 
+/**
+ * Export a single note as markdown file.
+ *
+ * @returns Mutation function for single note export
+ */
 export function useExportNote() {
   return useMutation({
     mutationFn: async (note: Note) => {
@@ -14,6 +19,13 @@ export function useExportNote() {
   })
 }
 
+/**
+ * Hook for exporting all notes as ZIP archive.
+ *
+ * Fetches all non-deleted notes and downloads them as a ZIP file.
+ *
+ * @returns Export state and functions with notes list
+ */
 export function useExportAllNotes() {
   const supabase = createClient()
 
