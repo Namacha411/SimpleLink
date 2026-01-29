@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import type { Note } from '@/types/notes'
 import { hasTitle, extractTitle, getPreview, extractFirstImageUrl } from '@/lib/markdown'
+import { MarkdownContent } from './MarkdownContent'
 import { ReplyIndicator } from './ReplyIndicator'
 import { RepostIndicator } from './RepostIndicator'
 import { useDeleteNote } from '@/hooks/useNotes'
@@ -36,56 +37,6 @@ function getRelativeTime(date: Date): string {
   return `${Math.floor(diffMonth / 12)}年前`
 }
 
-function renderContentWithHashtags(content: string, router: ReturnType<typeof useRouter>): React.ReactNode {
-  const hashtagRegex = /#[\w\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF]+/g
-  const parts: React.ReactNode[] = []
-  let lastIndex = 0
-  let match
-
-  while ((match = hashtagRegex.exec(content)) !== null) {
-    if (match.index > lastIndex) {
-      parts.push(content.slice(lastIndex, match.index))
-    }
-    const hashtag = match[0]
-    const tagName = hashtag.slice(1) // Remove # prefix
-    parts.push(
-      <span
-        key={match.index}
-        onClick={(e) => {
-          e.preventDefault()
-          e.stopPropagation()
-          router.push(`/search?q=${encodeURIComponent(tagName)}&type=tag`)
-        }}
-        className="text-blue-500 hover:underline cursor-pointer"
-      >
-        {hashtag}
-      </span>
-    )
-    lastIndex = match.index + hashtag.length
-  }
-
-  if (lastIndex < content.length) {
-    parts.push(content.slice(lastIndex))
-  }
-
-  return parts.length > 0 ? parts : content
-}
-
-function getPreviewWithoutImage(content: string, maxLength: number = 100): string {
-  // Remove markdown image syntax
-  const withoutImages = content.replace(/!\[.*?\]\(.*?\)/g, '')
-  // Convert markdown links to just the link text (for PDF, audio, video attachments)
-  const withoutLinks = withoutImages.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-  // Remove the title line if present
-  const withoutTitle = withoutLinks.replace(/^#\s+.+\n?/, '')
-  const trimmed = withoutTitle.trim()
-
-  if (trimmed.length <= maxLength) {
-    return trimmed
-  }
-
-  return trimmed.slice(0, maxLength).trim() + '...'
-}
 
 function ImageThumbnail({ src, alt }: { src: string; alt: string }) {
   return (
@@ -108,7 +59,6 @@ export function NoteCard({ note }: NoteCardProps) {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const isNote = hasTitle(note.content)
   const title = extractTitle(note.content)
-  const preview = getPreviewWithoutImage(note.content)
   const firstImageUrl = extractFirstImageUrl(note.content)
   const date = new Date(note.created_at)
   const relativeTime = getRelativeTime(date)
@@ -199,9 +149,9 @@ export function NoteCard({ note }: NoteCardProps) {
               </Button>
             </div>
             <div className="flex gap-3">
-              <p className="text-muted-foreground text-sm line-clamp-2 mb-2 flex-1 min-w-0">
-                {renderContentWithHashtags(preview, router)}
-              </p>
+              <div className="text-muted-foreground text-sm mb-2 flex-1 min-w-0">
+                <MarkdownContent content={note.content} variant="preview" className="line-clamp-2" />
+              </div>
               {firstImageUrl && (
                 <ImageThumbnail src={firstImageUrl} alt="画像" />
               )}
@@ -238,9 +188,9 @@ export function NoteCard({ note }: NoteCardProps) {
             <div className="flex-1 min-w-0">
               {note.reply_to_id && <ReplyIndicator replyToId={note.reply_to_id} />}
               <div className="flex gap-3">
-                <p className="text-sm whitespace-pre-wrap line-clamp-3 flex-1 min-w-0">
-                  {renderContentWithHashtags(getPreviewWithoutImage(note.content, 200), router)}
-                </p>
+                <div className="text-sm flex-1 min-w-0">
+                  <MarkdownContent content={note.content} variant="preview" className="line-clamp-3" />
+                </div>
                 {firstImageUrl && (
                   <ImageThumbnail src={firstImageUrl} alt="画像" />
                 )}

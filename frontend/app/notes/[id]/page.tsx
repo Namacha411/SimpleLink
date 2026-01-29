@@ -2,16 +2,16 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter, useParams } from 'next/navigation'
-import Link from 'next/link'
 import { useAuth } from '@/contexts/AuthContext'
 import { useNote } from '@/hooks/useNotes'
-import { Header } from '@/components/layout/Header'
 import { NoteForm } from '@/components/notes/NoteForm'
 import { Button } from '@/components/ui/button'
-import { renderMarkdown } from '@/lib/markdown'
+import { hasTitle, extractTitle } from '@/lib/markdown'
+import { MarkdownContent } from '@/components/notes/MarkdownContent'
 import { downloadMarkdown } from '@/lib/export'
 import { ReplyIndicator } from '@/components/notes/ReplyIndicator'
 import { RepostIndicator } from '@/components/notes/RepostIndicator'
+import { X, Edit2, Download } from 'lucide-react'
 
 export default function NoteDetailPage() {
   const { user, loading: authLoading } = useAuth()
@@ -42,16 +42,13 @@ export default function NoteDetailPage() {
 
   if (error || !note) {
     return (
-      <div className="min-h-screen bg-background">
-        <Header />
-        <main className="container px-4 md:px-6 py-4 md:py-6">
-          <div className="max-w-2xl mx-auto text-center">
-            <p className="text-destructive mb-4">ノートが見つかりません</p>
-            <Link href="/">
-              <Button variant="outline">タイムラインに戻る</Button>
-            </Link>
-          </div>
-        </main>
+      <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
+        <div className="bg-white rounded-lg shadow-xl p-6 max-w-md text-center">
+          <p className="text-red-600 mb-4">ノートが見つかりません</p>
+          <Button variant="outline" onClick={() => router.push('/')}>
+            タイムラインに戻る
+          </Button>
+        </div>
       </div>
     )
   }
@@ -72,86 +69,95 @@ export default function NoteDetailPage() {
     router.push(`/notes/new?quote=${note.id}`)
   }
 
+  const handleClose = () => {
+    router.push('/')
+  }
+
+  const noteHasTitle = hasTitle(note.content)
+  const noteTitle = noteHasTitle ? extractTitle(note.content) : 'ノート'
+
   if (isEditing) {
     return (
-      <div className="min-h-screen bg-background">
-        <Header />
-        <main className="container px-4 md:px-6 py-4 md:py-6">
-          <div className="max-w-2xl mx-auto">
-            <div className="flex items-center gap-4 mb-6">
-              <Button variant="ghost" size="sm" onClick={() => setIsEditing(false)}>
-                ← 戻る
-              </Button>
-              <h1 className="text-2xl font-bold">編集</h1>
-            </div>
-            <NoteForm note={note} mode="edit" />
-          </div>
-        </main>
+      <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
+        <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
+          <NoteForm note={note} mode="edit" />
+        </div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      <main className="container px-4 md:px-6 py-4 md:py-6">
-        <div className="max-w-2xl mx-auto">
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-4">
-              <Link href="/">
-                <Button variant="ghost" size="sm">
-                  ← 戻る
-                </Button>
-              </Link>
-            </div>
-            <div className="flex gap-2">
-              <Button variant="outline" onClick={() => downloadMarkdown(note)}>
-                ダウンロード
-              </Button>
-              <Button onClick={() => setIsEditing(true)}>編集</Button>
-            </div>
+    <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
+      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-auto flex flex-col">
+        {/* Header */}
+        <div className="flex items-center justify-between p-4 border-b border-gray-200">
+          <h2 className="text-lg font-semibold text-gray-900">{noteTitle}</h2>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsEditing(true)}
+            >
+              <Edit2 className="w-4 h-4 mr-1" />
+              編集
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => downloadMarkdown(note)}
+            >
+              <Download className="w-4 h-4 mr-1" />
+              ダウンロード
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleClose}
+              className="text-gray-600 hover:text-gray-900"
+            >
+              <X className="w-5 h-5" />
+            </Button>
           </div>
-
-          <article className="bg-card rounded-lg border border-border p-6">
-            {note.reply_to_id && (
-              <div className="mb-4">
-                <ReplyIndicator replyToId={note.reply_to_id} />
-              </div>
-            )}
-
-            <div
-              className="prose prose-sm sm:prose-base max-w-none"
-              dangerouslySetInnerHTML={{ __html: renderMarkdown(note.content) }}
-            />
-
-            {note.repost_of_id && <RepostIndicator repostOfId={note.repost_of_id} />}
-
-            <div className="flex items-center justify-between mt-6 pt-4 border-t border-border">
-              <p className="text-sm text-muted-foreground">
-                {formattedDate}
-              </p>
-              <div className="flex gap-2">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="text-muted-foreground hover:text-foreground"
-                  onClick={handleReply}
-                >
-                  返信
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="text-muted-foreground hover:text-foreground"
-                  onClick={handleQuote}
-                >
-                  引用
-                </Button>
-              </div>
-            </div>
-          </article>
         </div>
-      </main>
+
+        {/* Body */}
+        <div className="flex-1 p-6 overflow-auto">
+          {note.reply_to_id && (
+            <div className="mb-4">
+              <ReplyIndicator replyToId={note.reply_to_id} />
+            </div>
+          )}
+
+          <MarkdownContent content={note.content} variant="full" />
+
+          {note.repost_of_id && <RepostIndicator repostOfId={note.repost_of_id} />}
+        </div>
+
+        {/* Footer */}
+        <div className="flex items-center justify-between p-4 border-t border-gray-200">
+          <p className="text-sm text-gray-600">
+            {formattedDate}
+          </p>
+          <div className="flex gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-gray-600 hover:text-gray-900"
+              onClick={handleReply}
+            >
+              返信
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-gray-600 hover:text-gray-900"
+              onClick={handleQuote}
+            >
+              引用
+            </Button>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }
