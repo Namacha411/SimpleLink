@@ -10,6 +10,12 @@ import { NoteForm } from '@/components/notes/NoteForm'
 import { Button } from '@/components/ui/button'
 import { getPreview, hasTitle, extractTitle } from '@/lib/markdown'
 
+/**
+ * 返信先ノートのプレビューを表示するコンポーネント
+ * @param props - コンポーネントのプロパティ
+ * @param props.noteId - 返信先ノートのID
+ * @returns 返信先ノートのプレビューを表示するJSX要素
+ */
 function ReplyContext({ noteId }: { noteId: string }) {
   const { data: note, isLoading } = useNoteIncludingDeleted(noteId)
 

@@ -13,6 +13,10 @@ import { downloadMarkdown } from '@/lib/export'
 import { ReplyIndicator } from '@/components/notes/ReplyIndicator'
 import { RepostIndicator } from '@/components/notes/RepostIndicator'
 
+/**
+ * ノート詳細ページコンポーネント
+ * @returns ノートの詳細情報を表示するJSX要素
+ */
 export default function NoteDetailPage() {
   const { user, loading: authLoading } = useAuth()
   const router = useRouter()
@@ -64,10 +68,16 @@ export default function NoteDetailPage() {
     minute: '2-digit',
   })
 
+  /**
+   * 返信ページへ遷移する
+   */
   const handleReply = () => {
     router.push(`/notes/new?replyTo=${note.id}`)
   }
 
+  /**
+   * 引用ページへ遷移する
+   */
   const handleQuote = () => {
     router.push(`/notes/new?quote=${note.id}`)
   }

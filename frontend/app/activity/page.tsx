@@ -10,6 +10,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ActivityCalendarWrapper } from '@/components/activity/ActivityCalendar'
 import { useActivityData } from '@/hooks/useActivity'
 
+/**
+ * アクティビティページコンポーネント
+ * @returns ユーザーのノート作成履歴を表示するJSX要素
+ */
 export default function ActivityPage() {
   const { user, loading } = useAuth()
   const router = useRouter()

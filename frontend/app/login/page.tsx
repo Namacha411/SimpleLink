@@ -7,6 +7,10 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
+/**
+ * ログインページコンポーネント
+ * @returns ログインフォームを表示するJSX要素
+ */
 export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -15,6 +19,10 @@ export default function LoginPage() {
   const { signIn } = useAuth()
   const router = useRouter()
 
+  /**
+   * フォーム送信を処理する
+   * @param e - フォームイベント
+   */
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')

@@ -14,11 +14,18 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+/** Next.js メタデータ設定 */
 export const metadata: Metadata = {
   title: "SimpleLink",
   description: "Simple note-taking and linking app",
 };
 
+/**
+ * ルートレイアウトコンポーネント
+ * @param props - コンポーネントのプロパティ
+ * @param props.children - 子要素
+ * @returns アプリケーション全体のレイアウトを提供するJSX要素
+ */
 export default function RootLayout({
   children,
 }: Readonly<{
