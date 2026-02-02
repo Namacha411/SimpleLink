@@ -15,7 +15,9 @@ We recommend always running the latest version to receive security updates.
 
 **Please do not report security vulnerabilities through public GitHub issues.**
 
-If you discover a security vulnerability, please send an email to the project maintainers with:
+If you discover a security vulnerability, please report it through [GitHub Security Advisories](https://github.com/Namacha411/SimpleLink/security/advisories/new).
+
+Alternatively, you can send an email to the project maintainers with:
 
 1. A description of the vulnerability
 2. Steps to reproduce the issue
