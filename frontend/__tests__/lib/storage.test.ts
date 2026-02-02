@@ -3,7 +3,6 @@ import {
   validateFile,
   getFileCategory,
   generateMarkdownForFile,
-  type FileCategory,
 } from '@/lib/storage';
 
 describe('storage utilities', () => {
