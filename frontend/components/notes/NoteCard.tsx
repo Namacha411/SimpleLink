@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { MessageCircle, Repeat2, Trash2, Pencil, Calendar } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { Note } from '@/types/notes'
-import { hasTitle, extractTitle, getPreview, extractFirstImageUrl } from '@/lib/markdown'
+import { hasTitle, extractTitle, extractFirstImageUrl } from '@/lib/markdown'
 import { ReplyIndicator } from './ReplyIndicator'
 import { RepostIndicator } from './RepostIndicator'
 import { useDeleteNote } from '@/hooks/useNotes'
@@ -139,7 +139,7 @@ export function NoteCard({ note }: NoteCardProps) {
     }
   }
 
-  const ActionButtons = () => (
+  const actionButtons = (
     <div className="flex items-center gap-1">
       <Button
         variant="ghost"
@@ -205,7 +205,7 @@ export function NoteCard({ note }: NoteCardProps) {
             <Calendar className="w-3.5 h-3.5" />
             {relativeTime}
           </p>
-          <ActionButtons />
+          {actionButtons}
         </div>
       </div>
     )
@@ -243,7 +243,7 @@ export function NoteCard({ note }: NoteCardProps) {
           <Calendar className="w-3.5 h-3.5" />
           {relativeTime}
         </p>
-        <ActionButtons />
+        {actionButtons}
       </div>
     </div>
   )
