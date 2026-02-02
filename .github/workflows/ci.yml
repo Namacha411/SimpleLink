@@ -19,9 +19,7 @@ jobs:
 
       - name: Install dependencies
         working-directory: ./frontend
-        run: |
-          npm ci
-          npm install rollup lightningcss --no-save
+        run: npm install
 
       - name: Run ESLint
         working-directory: ./frontend
@@ -43,9 +41,7 @@ jobs:
 
       - name: Install dependencies
         working-directory: ./frontend
-        run: |
-          npm ci
-          npm install rollup lightningcss --no-save
+        run: npm install
 
       - name: Run unit tests
         working-directory: ./frontend
