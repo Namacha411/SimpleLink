@@ -47,7 +47,7 @@ export default function NoteDetailPage() {
   if (error || !note) {
     return (
       <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
-        <div className="bg-white rounded-lg shadow-xl p-6 max-w-md text-center">
+        <div className="bg-background rounded-lg shadow-xl p-6 max-w-md text-center" role="dialog" aria-modal="true">
           <p className="text-red-600 mb-4">ノートが見つかりません</p>
           <Button variant="outline" onClick={() => router.push('/')}>
             タイムラインに戻る
@@ -89,7 +89,7 @@ export default function NoteDetailPage() {
   if (isEditing) {
     return (
       <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
-        <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="bg-background rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col" role="dialog" aria-modal="true">
           <NoteForm note={note} mode="edit" />
         </div>
       </div>
@@ -98,7 +98,7 @@ export default function NoteDetailPage() {
 
   return (
     <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-auto flex flex-col">
+      <div className="bg-background rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-auto flex flex-col" role="dialog" aria-modal="true">
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-gray-200">
           <h2 className="text-lg font-semibold text-gray-900">{noteTitle}</h2>
@@ -124,6 +124,7 @@ export default function NoteDetailPage() {
               size="sm"
               onClick={handleClose}
               className="text-gray-600 hover:text-gray-900"
+              aria-label="閉じる"
             >
               <X className="w-5 h-5" />
             </Button>
@@ -138,7 +139,7 @@ export default function NoteDetailPage() {
             </div>
           )}
 
-          <MarkdownContent content={note.content} variant="full" />
+          <MarkdownContent content={note.content.replace(/^#\s+.+\n?/, '')} variant="full" />
 
           {note.repost_of_id && <RepostIndicator repostOfId={note.repost_of_id} />}
         </div>

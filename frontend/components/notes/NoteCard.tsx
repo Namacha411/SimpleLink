@@ -63,27 +63,27 @@ export function NoteCard({ note }: NoteCardProps) {
   const date = new Date(note.created_at)
   const relativeTime = getRelativeTime(date)
 
-  const handleReply = (e: React.MouseEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
+  const handleReply = (event: React.MouseEvent) => {
+    event.preventDefault()
+    event.stopPropagation()
     router.push(`/notes/new?replyTo=${note.id}`)
   }
 
-  const handleQuote = (e: React.MouseEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
+  const handleQuote = (event: React.MouseEvent) => {
+    event.preventDefault()
+    event.stopPropagation()
     router.push(`/notes/new?quote=${note.id}`)
   }
 
-  const handleEdit = (e: React.MouseEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
+  const handleEdit = (event: React.MouseEvent) => {
+    event.preventDefault()
+    event.stopPropagation()
     router.push(`/notes/${note.id}?edit=true`)
   }
 
-  const handleDelete = (e: React.MouseEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
+  const handleDelete = (event: React.MouseEvent) => {
+    event.preventDefault()
+    event.stopPropagation()
     setDeleteDialogOpen(true)
   }
 
@@ -144,6 +144,7 @@ export function NoteCard({ note }: NoteCardProps) {
                 size="icon"
                 className="h-7 w-7 text-muted-foreground hover:text-foreground -mt-1 -mr-1 flex-shrink-0"
                 onClick={handleEdit}
+                aria-label="ノートを編集"
               >
                 <Pencil className="w-4 h-4" />
               </Button>

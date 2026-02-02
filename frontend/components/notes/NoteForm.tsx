@@ -69,12 +69,16 @@ export function NoteForm({ note, mode, replyToId, repostOfId, contextElement }: 
   }
 
   const handleClose = () => {
-    router.push('/')
+    if (mode === 'edit' && note) {
+      router.push(`/notes/${note.id}`)
+    } else {
+      router.push('/')
+    }
   }
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter' && e.ctrlKey) {
-      e.preventDefault()
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key === 'Enter' && event.ctrlKey) {
+      event.preventDefault()
       handleSubmit()
     }
   }
@@ -104,6 +108,7 @@ export function NoteForm({ note, mode, replyToId, repostOfId, contextElement }: 
             size="sm"
             onClick={handleClose}
             className="text-gray-600 hover:text-gray-900"
+            aria-label="閉じる"
           >
             <X className="w-5 h-5" />
           </Button>

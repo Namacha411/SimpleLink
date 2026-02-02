@@ -31,15 +31,16 @@ export function MarkdownContent({
     }
   }
 
-  // Hashtag pattern: #タグ
-  const hashtagPattern = /#[\w\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF]+/g
-
   // Process text nodes to detect and linkify hashtags (only in full mode)
   const processTextWithHashtags = (text: string) => {
     // In preview mode, don't create links to avoid nested <a> tags
     if (variant === 'preview') {
       return text
     }
+
+    // Hashtag pattern: #タグ
+    // Define inside function to avoid lastIndex issues with global regex
+    const hashtagPattern = /#[\w\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF]+/g
 
     const parts: React.ReactNode[] = []
     let lastIndex = 0
@@ -59,7 +60,7 @@ export function MarkdownContent({
           key={`${match.index}-${tag}`}
           href={`/search?q=${encodeURIComponent(hashtag)}`}
           className="text-primary hover:underline"
-          onClick={(e) => e.stopPropagation()}
+          onClick={(event) => event.stopPropagation()}
         >
           {hashtag}
         </Link>
