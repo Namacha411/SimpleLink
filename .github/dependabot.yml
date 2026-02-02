@@ -14,16 +14,17 @@ updates:
       prefix: "chore"
       include: "scope"
     groups:
-      development-dependencies:
-        dependency-type: "development"
+      # すべてのminor/patchを1つのPRにまとめる
+      all-dependencies:
+        patterns:
+          - "*"
         update-types:
           - "minor"
           - "patch"
-      production-dependencies:
-        dependency-type: "production"
+      # majorアップデートのみ個別PR
+      major-updates:
         update-types:
-          - "minor"
-          - "patch"
+          - "major"
 
   # Enable version updates for Docker
   - package-ecosystem: "docker"
