@@ -1,8 +1,101 @@
-# Self-Hosted Supabase with Docker
+# SimpleLink - Personal Note Management System
 
-This is the official Docker Compose setup for self-hosted Supabase. It provides a complete stack with all Supabase services running locally or on your infrastructure.
+A modern, privacy-focused note-taking application built with Next.js and Supabase.
 
-## Getting Started
+## 🚀 Quick Links
+
+- **[Deploy to Production](./DEPLOYMENT.md)** - Deploy with Supabase Cloud + Vercel (30 minutes)
+- **[Quick Deploy Guide](./docs/quick-deploy.md)** - Fast-track deployment steps
+- **[Migration Guide](./docs/supabase-cloud-migration.md)** - Detailed migration instructions
+- **[Deployment Checklist](./docs/deployment-checklist.md)** - Comprehensive pre-launch checklist
+
+## ✨ Features
+
+- **Markdown Notes**: Write notes with full markdown support
+- **File Attachments**: Upload and attach files to notes
+- **Full-Text Search**: Powerful search across all your notes
+- **Tag Support**: Organize notes with hashtags
+- **Privacy First**: Row-level security ensures your data is yours alone
+- **Responsive Design**: Works seamlessly on desktop and mobile
+
+## 🏗️ Architecture
+
+SimpleLink can be deployed in two ways:
+
+### Production (Recommended)
+- **Frontend**: Vercel (Next.js 15 with App Router)
+- **Backend**: Supabase Cloud (fully managed PostgreSQL + Auth + Storage)
+
+### Development (Local)
+- **Frontend**: Next.js dev server
+- **Backend**: Self-hosted Supabase via Docker Compose
+
+## 📦 Getting Started
+
+### For Production Deployment
+
+See [DEPLOYMENT.md](./DEPLOYMENT.md) for complete instructions.
+
+Quick start:
+```bash
+# 1. Create Supabase Cloud project at https://supabase.com
+# 2. Run migrations from migration/ folder
+# 3. Deploy to Vercel at https://vercel.com
+```
+
+### For Local Development
+
+1. **Start Supabase services**:
+```bash
+docker compose up
+```
+
+2. **Configure frontend**:
+```bash
+cd frontend
+cp ../.env.local.example .env.local
+# Edit .env.local with local Supabase credentials
+```
+
+3. **Run development server**:
+```bash
+npm install
+npm run dev
+```
+
+Visit http://localhost:3000
+
+## 📖 Documentation
+
+### Deployment
+- [DEPLOYMENT.md](./DEPLOYMENT.md) - Production deployment guide
+- [docs/quick-deploy.md](./docs/quick-deploy.md) - Quick reference
+- [docs/supabase-cloud-migration.md](./docs/supabase-cloud-migration.md) - Detailed migration steps
+- [docs/deployment-checklist.md](./docs/deployment-checklist.md) - Pre-launch checklist
+
+### Development
+- [CLAUDE.md](./CLAUDE.md) - Architecture and development guide
+- [CHANGELOG.md](./CHANGELOG.md) - Service updates and changes
+- [versions.md](./versions.md) - Docker image version history
+
+## 🛠️ Tech Stack
+
+- **Frontend**: Next.js 15, TypeScript, Tailwind CSS
+- **Backend**: Supabase (PostgreSQL, Auth, Storage)
+- **Deployment**: Vercel + Supabase Cloud
+- **Local Development**: Docker Compose
+
+## 🔒 Security
+
+- Row Level Security (RLS) on all database tables
+- User data isolation
+- Secure file storage with user-scoped access
+- JWT-based authentication
+- HTTPS/SSL in production
+
+## 🐳 Self-Hosted Supabase (Development)
+
+This repository includes the official Docker Compose setup for self-hosted Supabase for local development.
 
 Follow the detailed setup guide in our documentation: [Self-Hosting with Docker](https://supabase.com/docs/guides/self-hosting/docker)
 

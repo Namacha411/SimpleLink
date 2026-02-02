@@ -1,6 +1,8 @@
 volumes/db/data
 volumes/storage
 .env
+.env.local
+.env.production
 test.http
 docker-compose.override.yml
 .claude/
