@@ -8,14 +8,7 @@ import { Header } from '@/components/layout/Header'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { useDeletedNotes, useRestoreNote, usePermanentDelete, usePermanentDeleteAll } from '@/hooks/useTrash'
 import { extractTitle, getPreview } from '@/lib/markdown'
 
@@ -161,51 +154,27 @@ export default function TrashPage() {
         </main>
       </div>
 
-      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>完全に削除しますか？</DialogTitle>
-            <DialogDescription>
-              この操作は取り消せません。ノートは完全に削除されます。
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDeleteDialogOpen(false)}>
-              キャンセル
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={handlePermanentDelete}
-              disabled={permanentDelete.isPending}
-            >
-              {permanentDelete.isPending ? '削除中...' : '削除'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        title="完全に削除しますか？"
+        description="この操作は取り消せません。ノートは完全に削除されます。"
+        confirmLabel="削除"
+        confirmLoadingLabel="削除中..."
+        onConfirm={handlePermanentDelete}
+        isLoading={permanentDelete.isPending}
+      />
 
-      <Dialog open={deleteAllDialogOpen} onOpenChange={setDeleteAllDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>すべて完全に削除しますか？</DialogTitle>
-            <DialogDescription>
-              この操作は取り消せません。ゴミ箱内のすべてのノートが完全に削除されます。
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDeleteAllDialogOpen(false)}>
-              キャンセル
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={handleDeleteAll}
-              disabled={permanentDeleteAll.isPending}
-            >
-              {permanentDeleteAll.isPending ? '削除中...' : 'すべて削除'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDialog
+        open={deleteAllDialogOpen}
+        onOpenChange={setDeleteAllDialogOpen}
+        title="すべて完全に削除しますか？"
+        description="この操作は取り消せません。ゴミ箱内のすべてのノートが完全に削除されます。"
+        confirmLabel="すべて削除"
+        confirmLoadingLabel="削除中..."
+        onConfirm={handleDeleteAll}
+        isLoading={permanentDeleteAll.isPending}
+      />
     </div>
   )
 }
