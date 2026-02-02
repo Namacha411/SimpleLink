@@ -1,8 +1,11 @@
 name: E2E Tests
 
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: 'テスト実行の理由（例: リリース前確認、バグ調査）'
+        required: false
 
 jobs:
   e2e:
