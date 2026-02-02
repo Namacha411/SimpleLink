@@ -11,8 +11,8 @@ import { ActivityCalendarWrapper } from '@/components/activity/ActivityCalendar'
 import { useActivityData } from '@/hooks/useActivity'
 
 /**
- * アクティビティページコンポーネント
- * @returns ユーザーのノート作成履歴を表示するJSX要素
+ * Activity page component
+ * @returns JSX element displaying user's note creation history
  */
 export default function ActivityPage() {
   const { user, loading } = useAuth()

@@ -8,8 +8,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
 /**
- * ログインページコンポーネント
- * @returns ログインフォームを表示するJSX要素
+ * Login page component
+ * @returns JSX element displaying login form
  */
 export default function LoginPage() {
   const [email, setEmail] = useState('')
@@ -20,8 +20,8 @@ export default function LoginPage() {
   const router = useRouter()
 
   /**
-   * フォーム送信を処理する
-   * @param e - フォームイベント
+   * Handle form submission
+   * @param e - Form event
    */
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()

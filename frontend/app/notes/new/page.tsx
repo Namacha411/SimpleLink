@@ -11,10 +11,10 @@ import { Button } from '@/components/ui/button'
 import { getPreview, hasTitle, extractTitle } from '@/lib/markdown'
 
 /**
- * 返信先ノートのプレビューを表示するコンポーネント
- * @param props - コンポーネントのプロパティ
- * @param props.noteId - 返信先ノートのID
- * @returns 返信先ノートのプレビューを表示するJSX要素
+ * Displays a preview of the note being replied to
+ * @param props - Component props
+ * @param props.noteId - ID of the note being replied to
+ * @returns JSX element showing the reply context
  */
 function ReplyContext({ noteId }: { noteId: string }) {
   const { data: note, isLoading } = useNoteIncludingDeleted(noteId)

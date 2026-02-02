@@ -14,8 +14,8 @@ import { ReplyIndicator } from '@/components/notes/ReplyIndicator'
 import { RepostIndicator } from '@/components/notes/RepostIndicator'
 
 /**
- * ノート詳細ページコンポーネント
- * @returns ノートの詳細情報を表示するJSX要素
+ * Note detail page component
+ * @returns JSX element displaying note details
  */
 export default function NoteDetailPage() {
   const { user, loading: authLoading } = useAuth()
@@ -69,14 +69,14 @@ export default function NoteDetailPage() {
   })
 
   /**
-   * 返信ページへ遷移する
+   * Navigate to reply page
    */
   const handleReply = () => {
     router.push(`/notes/new?replyTo=${note.id}`)
   }
 
   /**
-   * 引用ページへ遷移する
+   * Navigate to quote page
    */
   const handleQuote = () => {
     router.push(`/notes/new?quote=${note.id}`)
