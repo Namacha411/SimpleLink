@@ -7,6 +7,12 @@ import { useNoteIncludingDeleted } from '@/hooks/useNotes'
 import { NoteForm } from '@/components/notes/NoteForm'
 import { getPreview, hasTitle, extractTitle } from '@/lib/markdown'
 
+/**
+ * Displays a preview of the note being replied to
+ * @param props - Component props
+ * @param props.noteId - ID of the note being replied to
+ * @returns JSX element showing the reply context
+ */
 function ReplyContext({ noteId }: { noteId: string }) {
   const { data: note, isLoading } = useNoteIncludingDeleted(noteId)
 

@@ -25,7 +25,12 @@ const fieldSchemas: FieldSchema[] = [
 ]
 
 /**
- * Parse search query string into structured filters
+ * Parse search query string into structured filters.
+ *
+ * Supports keywords, hashtags, dates, and advanced search operators.
+ *
+ * @param queryString - Raw search query string
+ * @returns Parsed query with filters and validation status
  */
 export function parseQuery(queryString: string): ParsedQuery {
   if (!queryString.trim()) {
@@ -159,7 +164,12 @@ export function parseQuery(queryString: string): ParsedQuery {
 }
 
 /**
- * Convert parsed filters to search parameters for the RPC function
+ * Convert parsed filters to search parameters for the RPC function.
+ *
+ * Transforms parsed filters into the format expected by search_notes_advanced RPC.
+ *
+ * @param filters - Array of parsed filters from query string
+ * @returns Search parameters for database query
  */
 export function filtersToParams(filters: ParsedFilter[]): AdvancedSearchParams {
   const keywords: string[] = []
@@ -202,7 +212,12 @@ export function filtersToParams(filters: ParsedFilter[]): AdvancedSearchParams {
 }
 
 /**
- * Hook for advanced search functionality
+ * Hook for advanced search functionality.
+ *
+ * Parses search queries and retrieves notes matching keywords, tags, and date ranges.
+ *
+ * @param query - Search query string
+ * @returns Search result with parsed query, search params, and query state
  */
 export function useAdvancedSearch(query: string) {
   const supabase = createClient()

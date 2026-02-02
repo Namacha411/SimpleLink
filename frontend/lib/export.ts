@@ -2,6 +2,14 @@ import JSZip from 'jszip'
 import type { Note } from '@/types/notes'
 import { extractTitle } from './markdown'
 
+/**
+ * Sanitize filename for file system compatibility.
+ *
+ * Removes invalid characters and replaces spaces with underscores.
+ *
+ * @param name - Original filename
+ * @returns Sanitized filename
+ */
 export function sanitizeFileName(name: string): string {
   return name
     .replace(/[<>:"/\\|?*]/g, '_')
@@ -9,6 +17,14 @@ export function sanitizeFileName(name: string): string {
     .slice(0, 100)
 }
 
+/**
+ * Generate filename from note.
+ *
+ * Uses extracted title if available, otherwise uses timestamp.
+ *
+ * @param note - Note object
+ * @returns Markdown filename
+ */
 export function generateFileName(note: Note): string {
   const title = extractTitle(note.content)
   const date = new Date(note.created_at)
@@ -21,6 +37,13 @@ export function generateFileName(note: Note): string {
   return `${dateStr}_${timeStr}.md`
 }
 
+/**
+ * Convert note to markdown string with optional frontmatter.
+ *
+ * @param note - Note object
+ * @param includeFrontmatter - Whether to include YAML frontmatter
+ * @returns Markdown string representation
+ */
 export function noteToMarkdown(note: Note, includeFrontmatter: boolean = true): string {
   if (!includeFrontmatter) {
     return note.content
@@ -40,6 +63,14 @@ export function noteToMarkdown(note: Note, includeFrontmatter: boolean = true): 
   return frontmatter + note.content
 }
 
+/**
+ * Convert multiple notes to ZIP archive blob.
+ *
+ * Handles duplicate filenames by appending counter.
+ *
+ * @param notes - Array of notes to export
+ * @returns Promise resolving to ZIP blob
+ */
 export async function notesToZip(notes: Note[]): Promise<Blob> {
   const zip = new JSZip()
   const fileNameCounts: Record<string, number> = {}
@@ -47,7 +78,6 @@ export async function notesToZip(notes: Note[]): Promise<Blob> {
   for (const note of notes) {
     let fileName = generateFileName(note)
 
-    // Handle duplicate file names
     if (fileNameCounts[fileName]) {
       const baseName = fileName.replace('.md', '')
       fileNameCounts[fileName]++
@@ -63,6 +93,14 @@ export async function notesToZip(notes: Note[]): Promise<Blob> {
   return zip.generateAsync({ type: 'blob' })
 }
 
+/**
+ * Trigger browser download for blob.
+ *
+ * Creates temporary anchor element to initiate download.
+ *
+ * @param blob - Blob to download
+ * @param fileName - Filename for download
+ */
 export function downloadBlob(blob: Blob, fileName: string): void {
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
@@ -74,6 +112,11 @@ export function downloadBlob(blob: Blob, fileName: string): void {
   URL.revokeObjectURL(url)
 }
 
+/**
+ * Download single note as markdown file.
+ *
+ * @param note - Note to download
+ */
 export function downloadMarkdown(note: Note): void {
   const content = noteToMarkdown(note)
   const blob = new Blob([content], { type: 'text/markdown' })

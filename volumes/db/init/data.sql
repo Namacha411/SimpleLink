@@ -67,13 +67,10 @@ DROP POLICY IF EXISTS "users_insert_own_notes" ON notes;
 DROP POLICY IF EXISTS "users_update_own_notes" ON notes;
 DROP POLICY IF EXISTS "users_delete_own_notes" ON notes;
 
--- 閲覧権限（自分の削除されていないノートのみ）
+-- 閲覧権限（自分のノートのみ）
 CREATE POLICY "users_select_own_notes"
   ON notes FOR SELECT
-  USING (
-    auth.uid() = user_id AND
-    deleted_at IS NULL
-  );
+  USING (auth.uid() = user_id);
 
 -- 作成権限
 CREATE POLICY "users_insert_own_notes"
@@ -85,9 +82,9 @@ CREATE POLICY "users_update_own_notes"
   ON notes FOR UPDATE
   USING (auth.uid() = user_id);
 
--- 削除権限（論理削除用）
+-- 削除権限（物理削除用）
 CREATE POLICY "users_delete_own_notes"
-  ON notes FOR UPDATE
+  ON notes FOR DELETE
   USING (auth.uid() = user_id);
 
 -- NOTE: Storage関連のSQLは storage-init.sql に移動し、dev環境では自動実行されます

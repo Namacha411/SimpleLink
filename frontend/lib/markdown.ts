@@ -1,17 +1,36 @@
-// Check if content starts with a markdown heading (# Title)
+/**
+ * Check if content starts with markdown heading.
+ *
+ * @param content - Markdown content to check
+ * @returns true if content contains # heading
+ */
 export function hasTitle(content: string): boolean {
   return /^#\s+.+/m.test(content)
 }
 
-// Extract the title from content (first # heading)
+/**
+ * Extract title from markdown content.
+ *
+ * Returns first heading as title.
+ *
+ * @param content - Markdown content
+ * @returns Extracted title or null if not found
+ */
 export function extractTitle(content: string): string | null {
   const match = content.match(/^#\s+(.+)/m)
   return match ? match[1].trim() : null
 }
 
-// Get a preview of the content (first 100 chars, excluding title)
+/**
+ * Get preview of content.
+ *
+ * Removes title and returns first N characters.
+ *
+ * @param content - Markdown content
+ * @param maxLength - Maximum characters for preview
+ * @returns Content preview string
+ */
 export function getPreview(content: string, maxLength: number = 100): string {
-  // Remove the title line if present
   const withoutTitle = content.replace(/^#\s+.+\n?/, '')
   const trimmed = withoutTitle.trim()
 
@@ -22,9 +41,13 @@ export function getPreview(content: string, maxLength: number = 100): string {
   return trimmed.slice(0, maxLength).trim() + '...'
 }
 
-// Extract the first image URL from markdown content
+/**
+ * Extract first image URL from markdown content.
+ *
+ * @param content - Markdown content
+ * @returns Image URL or null if not found
+ */
 export function extractFirstImageUrl(content: string): string | null {
-  // Match markdown image syntax: ![alt](url)
   const match = content.match(/!\[.*?\]\((.*?)\)/)
   return match ? match[1] : null
 }

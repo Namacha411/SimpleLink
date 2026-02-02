@@ -8,7 +8,7 @@ import { MessageCircle, Repeat2, Trash2, Pencil, Calendar } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import type { Note } from '@/types/notes'
-import { hasTitle, extractTitle, getPreview, extractFirstImageUrl } from '@/lib/markdown'
+import { hasTitle, extractTitle, extractFirstImageUrl } from '@/lib/markdown'
 import { MarkdownContent } from './MarkdownContent'
 import { ReplyIndicator } from './ReplyIndicator'
 import { RepostIndicator } from './RepostIndicator'
@@ -96,7 +96,7 @@ export function NoteCard({ note }: NoteCardProps) {
     }
   }
 
-  const ActionButtons = () => (
+  const actionButtons = (
     <div className="flex items-center gap-1">
       <Button
         variant="ghost"
@@ -163,7 +163,7 @@ export function NoteCard({ note }: NoteCardProps) {
               <Calendar className="w-3.5 h-3.5" />
               {relativeTime}
             </p>
-            <ActionButtons />
+            {actionButtons}
           </div>
         </div>
         <ConfirmDialog
@@ -212,7 +212,7 @@ export function NoteCard({ note }: NoteCardProps) {
             <Calendar className="w-3.5 h-3.5" />
             {relativeTime}
           </p>
-          <ActionButtons />
+          {actionButtons}
         </div>
       </div>
       <ConfirmDialog

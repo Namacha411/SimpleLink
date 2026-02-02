@@ -2,8 +2,14 @@
 
 import { createContext, useContext, useEffect, useState } from 'react'
 import { User } from '@supabase/supabase-js'
+import { useQueryClient } from '@tanstack/react-query'
 import { createClient } from '@/lib/supabase'
 
+/**
+ * Authentication context type definition.
+ *
+ * Provides authentication state and methods for sign in, sign up, and sign out.
+ */
 type AuthContextType = {
   user: User | null
   loading: boolean
@@ -14,19 +20,26 @@ type AuthContextType = {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
+/**
+ * Authentication provider component.
+ *
+ * Manages user authentication state using Supabase Auth.
+ * Listens for auth state changes and provides authentication context to child components.
+ */
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
   const supabase = createClient()
+  const queryClient = useQueryClient()
 
   useEffect(() => {
-    // 初回認証状態チェック
+    // Initial authentication state check
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null)
       setLoading(false)
     })
 
-    // 認証状態の変更を監視
+    // Listen for authentication state changes
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -55,6 +68,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signOut = async () => {
     const { error } = await supabase.auth.signOut()
     if (error) throw error
+    queryClient.clear()  // Clear all React Query cache to prevent data leakage
   }
 
   return (
@@ -64,6 +78,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   )
 }
 
+/**
+ * Hook to access authentication context.
+ *
+ * @returns Authentication context with user state and auth methods
+ * @throws Error if used outside of AuthProvider
+ */
 export function useAuth() {
   const context = useContext(AuthContext)
   if (context === undefined) {

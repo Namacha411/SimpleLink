@@ -1,5 +1,21 @@
 {
   "permissions": {
+    "allow": [
+      "Bash(gh issue list:*)",
+      "Bash(gh issue status:*)",
+      "Bash(gh issue view:*)",
+      "Bash(gh pr list:*)",
+      "Bash(gh pr status:*)",
+      "Bash(gh pr view:*)",
+      "Bash(npm run build:*)",
+      "Bash(tree:*)",
+      "Bash(docker compose logs:*)",
+      "Bash(docker ps:*)",
+      "Bash(ls:*)",
+      "Bash(npm run typecheck:*)",
+      "Bash(npm run test:unit:*)",
+      "Bash(npm run lint)"
+    ],
     "ask": [
       "Bash(rm:*)",
       "Bash(git push:*)",

@@ -1,5 +1,12 @@
 import { createBrowserClient } from '@supabase/ssr'
 
+/**
+ * Create a Supabase browser client for client-side operations.
+ *
+ * Initialized with environment variables for Supabase URL and anon key.
+ *
+ * @returns Configured Supabase client instance
+ */
 export function createClient() {
   return createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,

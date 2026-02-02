@@ -13,6 +13,10 @@ import { ReplyIndicator } from '@/components/notes/ReplyIndicator'
 import { RepostIndicator } from '@/components/notes/RepostIndicator'
 import { X, Edit2, Download } from 'lucide-react'
 
+/**
+ * Note detail page component
+ * @returns JSX element displaying note details
+ */
 export default function NoteDetailPage() {
   const { user, loading: authLoading } = useAuth()
   const router = useRouter()
@@ -61,10 +65,16 @@ export default function NoteDetailPage() {
     minute: '2-digit',
   })
 
+  /**
+   * Navigate to reply page
+   */
   const handleReply = () => {
     router.push(`/notes/new?replyTo=${note.id}`)
   }
 
+  /**
+   * Navigate to quote page
+   */
   const handleQuote = () => {
     router.push(`/notes/new?quote=${note.id}`)
   }

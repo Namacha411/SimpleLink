@@ -10,6 +10,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ActivityCalendarWrapper } from '@/components/activity/ActivityCalendar'
 import { useActivityData } from '@/hooks/useActivity'
 
+/**
+ * Activity page component
+ * @returns JSX element displaying user's note creation history
+ */
 export default function ActivityPage() {
   const { user, loading } = useAuth()
   const router = useRouter()

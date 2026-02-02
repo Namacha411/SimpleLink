@@ -5,16 +5,24 @@ import { createClient } from '@/lib/supabase'
 import { noteKeys } from '@/lib/queryClient'
 import type { Note, CreateNoteInput, UpdateNoteInput } from '@/types/notes'
 
-// Fetch all notes (excluding soft-deleted)
+/**
+ * Fetch all notes excluding soft-deleted ones.
+ *
+ * @returns Query result with array of Note objects
+ */
 export function useNotes() {
   const supabase = createClient()
 
   return useQuery({
     queryKey: noteKeys.lists(),
     queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) throw new Error('Not authenticated')
+
       const { data, error } = await supabase
         .from('notes')
         .select('*')
+        .eq('user_id', user.id)
         .is('deleted_at', null)
         .order('created_at', { ascending: false })
 
@@ -24,17 +32,26 @@ export function useNotes() {
   })
 }
 
-// Fetch a single note by ID
+/**
+ * Fetch a single note by ID.
+ *
+ * @param id - Note ID to fetch
+ * @returns Query result with a single Note object
+ */
 export function useNote(id: string) {
   const supabase = createClient()
 
   return useQuery({
     queryKey: noteKeys.detail(id),
     queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) throw new Error('Not authenticated')
+
       const { data, error } = await supabase
         .from('notes')
         .select('*')
         .eq('id', id)
+        .eq('user_id', user.id)
         .is('deleted_at', null)
         .single()
 
@@ -45,17 +62,28 @@ export function useNote(id: string) {
   })
 }
 
-// Fetch a single note by ID (including deleted for showing reply/quote context)
+/**
+ * Fetch a single note by ID including deleted notes.
+ *
+ * Used for displaying reply/quote context for deleted parent notes.
+ *
+ * @param id - Note ID to fetch
+ * @returns Query result with a single Note object (may be soft-deleted)
+ */
 export function useNoteIncludingDeleted(id: string | null | undefined) {
   const supabase = createClient()
 
   return useQuery({
     queryKey: [...noteKeys.detail(id ?? ''), 'including-deleted'],
     queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) throw new Error('Not authenticated')
+
       const { data, error } = await supabase
         .from('notes')
         .select('*')
         .eq('id', id!)
+        .eq('user_id', user.id)
         .single()
 
       if (error) throw error
@@ -65,7 +93,13 @@ export function useNoteIncludingDeleted(id: string | null | undefined) {
   })
 }
 
-// Create a new note
+/**
+ * Create a new note mutation.
+ *
+ * Creates a note with optional reply_to_id or repost_of_id for threads and reposts.
+ *
+ * @returns Mutation function for creating notes
+ */
 export function useCreateNote() {
   const supabase = createClient()
   const queryClient = useQueryClient()
@@ -103,17 +137,25 @@ export function useCreateNote() {
   })
 }
 
-// Update an existing note
+/**
+ * Update an existing note mutation.
+ *
+ * @returns Mutation function for updating note content
+ */
 export function useUpdateNote() {
   const supabase = createClient()
   const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: async ({ id, input }: { id: string; input: UpdateNoteInput }) => {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) throw new Error('Not authenticated')
+
       const { data, error } = await supabase
         .from('notes')
         .update({ content: input.content, updated_at: new Date().toISOString() })
         .eq('id', id)
+        .eq('user_id', user.id)
         .select()
         .single()
 
@@ -127,18 +169,29 @@ export function useUpdateNote() {
   })
 }
 
-// Soft delete a note
+/**
+ * Soft delete a note mutation.
+ *
+ * Marks note as deleted by setting deleted_at timestamp.
+ * Note remains in database for potential restoration.
+ *
+ * @returns Mutation function for soft deleting notes
+ */
 export function useDeleteNote() {
   const supabase = createClient()
   const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: async (id: string) => {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) throw new Error('Not authenticated')
+
       // First verify the note exists and belongs to the user
       const { data: existingNote, error: fetchError } = await supabase
         .from('notes')
         .select('id')
         .eq('id', id)
+        .eq('user_id', user.id)
         .is('deleted_at', null)
         .single()
 
@@ -146,11 +199,11 @@ export function useDeleteNote() {
         throw new Error('Note not found or already deleted')
       }
 
-      // Perform soft delete
       const { error } = await supabase
         .from('notes')
         .update({ deleted_at: new Date().toISOString() })
         .eq('id', id)
+        .eq('user_id', user.id)
 
       if (error) {
         throw new Error(error.message || 'Failed to delete note')

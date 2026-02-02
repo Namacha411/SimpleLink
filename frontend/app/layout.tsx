@@ -14,11 +14,18 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+/** Next.js metadata configuration */
 export const metadata: Metadata = {
   title: "SimpleLink",
   description: "Simple note-taking and linking app",
 };
 
+/**
+ * Root layout component
+ * @param props - Component props
+ * @param props.children - Child elements
+ * @returns JSX element providing application-wide layout
+ */
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -29,9 +36,9 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <AuthProvider>
-          <QueryProvider>{children}</QueryProvider>
-        </AuthProvider>
+        <QueryProvider>
+          <AuthProvider>{children}</AuthProvider>
+        </QueryProvider>
       </body>
     </html>
   );
