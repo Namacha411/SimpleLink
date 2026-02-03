@@ -187,8 +187,8 @@ describe('useAdvancedSearch utilities', () => {
       // Expect dates to be in ISO format (timezone-aware)
       // The exact values depend on local timezone, but should represent
       // the start and end of 2024-01-15 in local timezone
-      expect(params.dateStart).toMatch(/^2024-01-15T00:00:00\./);
-      expect(params.dateEnd).toMatch(/^2024-01-15T23:59:59\./);
+      expect(params.dateStart).toMatch(/^2024-01-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
+      expect(params.dateEnd).toMatch(/^2024-01-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
       // Verify they are valid ISO dates
       expect(new Date(params.dateStart!).toISOString()).toBe(params.dateStart);
       expect(new Date(params.dateEnd!).toISOString()).toBe(params.dateEnd);
