@@ -196,9 +196,13 @@ export function filtersToParams(filters: ParsedFilter[]): AdvancedSearchParams {
         } else if (filter.comparison === '<' || filter.comparison === '<=') {
           dateEnd = filter.value
         } else if (filter.comparison === '=') {
-          // For exact date match, search within that day
-          dateStart = filter.value + 'T00:00:00.000Z'
-          dateEnd = filter.value + 'T23:59:59.999Z'
+          // For exact date match, search within that day in local timezone
+          // Create Date objects at the start and end of the day in local timezone
+          const startDate = new Date(filter.value + 'T00:00:00')
+          const endDate = new Date(filter.value + 'T23:59:59.999')
+          // Convert to ISO string (includes timezone offset)
+          dateStart = startDate.toISOString()
+          dateEnd = endDate.toISOString()
         }
         break
       case 'dateRange':

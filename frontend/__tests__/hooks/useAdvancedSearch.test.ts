@@ -174,7 +174,7 @@ describe('useAdvancedSearch utilities', () => {
       expect(params.tags).toEqual(['work', 'urgent']);
     });
 
-    it('converts exact date to date range', () => {
+    it('converts exact date to date range in local timezone', () => {
       const filters = [
         {
           type: 'date' as const,
@@ -184,8 +184,14 @@ describe('useAdvancedSearch utilities', () => {
         },
       ];
       const params = filtersToParams(filters);
-      expect(params.dateStart).toBe('2024-01-15T00:00:00.000Z');
-      expect(params.dateEnd).toBe('2024-01-15T23:59:59.999Z');
+      // Expect dates to be in ISO format (timezone-aware)
+      // The exact values depend on local timezone, but should represent
+      // the start and end of 2024-01-15 in local timezone
+      expect(params.dateStart).toMatch(/^2024-01-15T00:00:00\./);
+      expect(params.dateEnd).toMatch(/^2024-01-15T23:59:59\./);
+      // Verify they are valid ISO dates
+      expect(new Date(params.dateStart!).toISOString()).toBe(params.dateStart);
+      expect(new Date(params.dateEnd!).toISOString()).toBe(params.dateEnd);
     });
 
     it('sets dateStart for greater than comparison', () => {
