@@ -50,6 +50,28 @@ docker compose down && docker compose up -d
 ./utils/db-passwd.sh
 ```
 
+### Supabase CLI Commands
+
+```bash
+# Local development with Supabase CLI
+supabase start          # Start local Supabase stack
+supabase stop           # Stop local Supabase stack
+supabase db reset       # Drop and re-apply all migrations (also: ./scripts/reset-local.sh)
+supabase db diff        # Show schema diff between local and remote
+supabase migration list # List migrations and their status
+
+# Production deployment
+supabase link --project-ref <project-ref>  # Link to Supabase Cloud project
+supabase db push        # Apply pending migrations to production
+supabase functions deploy hello            # Deploy Edge Functions
+
+# Or use the deploy script:
+./scripts/deploy.sh
+
+# Regenerate volumes/db/init/data.sql from migrations (for Docker Compose sync)
+./scripts/generate-init-sql.sh
+```
+
 ## Architecture
 
 ### Service Communication Flow
@@ -128,15 +150,18 @@ All configuration is centralized in `.env`:
 - Use TLS/SSL with proper certificates
 - Consider using S3 for storage (`docker-compose.s3.yml`)
 
-### Storage Initialization (Development)
+### Database Schema (Single Source of Truth)
 
-Dev環境では、Storageバケットとポリシーは`storage-init`コンテナによって自動的に初期化されます：
+`supabase/migrations/` がスキーマの唯一のソース。4つのマイグレーションファイルで構成:
 
-- `docker compose up`実行時、Storageサービスのhealthcheck完了後に自動実行
-- 作成されるバケット: `note-attachments`（公開バケット）
-- RLSポリシー: ユーザーは自分のフォルダのみアップロード/削除可能
+- `20260225000001_create_notes_table.sql` - notesテーブル、RLS、インデックス
+- `20260225000002_create_storage_bucket.sql` - note-attachmentsバケット + 4ポリシー
+- `20260225000003_create_advanced_search.sql` - `search_notes_advanced()` RPC
+- `20260225000004_create_tags_function.sql` - `get_recent_tags()` RPC
 
-**本番環境の場合**: `volumes/db/init/storage-init.sql`を参考に手動でセットアップしてください。
+**Docker Compose同期**: `./scripts/generate-init-sql.sh` を実行すると、マイグレーションを結合して `volumes/db/init/data.sql` を生成します。マイグレーション追加時は必ず実行してください。
+
+**Storage初期化**: マイグレーション002でバケットとポリシーが定義されています。Docker Compose dev環境では`docker compose up`時に`data.sql`経由で自動適用されます。
 
 ### Ports
 
@@ -165,8 +190,15 @@ Logs and analytics use Vector → Logflare pipeline:
 - `CHANGELOG.md` - Service updates and breaking changes
 - `versions.md` - Complete image version history for rollbacks
 - `volumes/api/kong.yml` - API gateway routing and ACLs
-- `volumes/functions/main/index.ts` - Edge functions router
-- `volumes/db/*.sql` - Database initialization scripts
+- `volumes/functions/main/index.ts` - Edge functions router (self-hosted only)
+- `volumes/db/init/data.sql` - Combined init SQL for Docker Compose (generated from migrations)
+- `supabase/config.toml` - Supabase CLI configuration
+- `supabase/migrations/` - Migration files (Single Source of Truth for schema)
+- `supabase/functions/` - Edge Functions for Supabase Cloud deployment
+- `scripts/generate-init-sql.sh` - Regenerates volumes/db/init/data.sql from migrations
+- `scripts/deploy.sh` - Production deploy script
+- `.github/workflows/ci.yml` - PR migration integrity check
+- `.github/workflows/deploy.yml` - Auto-deploy on main push
 
 ## Common Issues
 
