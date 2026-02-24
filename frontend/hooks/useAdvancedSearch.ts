@@ -163,6 +163,16 @@ export function parseQuery(queryString: string): ParsedQuery {
   }
 }
 
+function toLocalDayStart(dateStr: string): string {
+  const [year, month, day] = dateStr.split('-').map(Number)
+  return new Date(year, month - 1, day, 0, 0, 0, 0).toISOString()
+}
+
+function toLocalDayEnd(dateStr: string): string {
+  const [year, month, day] = dateStr.split('-').map(Number)
+  return new Date(year, month - 1, day, 23, 59, 59, 999).toISOString()
+}
+
 /**
  * Convert parsed filters to search parameters for the RPC function.
  *
@@ -191,19 +201,23 @@ export function filtersToParams(filters: ParsedFilter[]): AdvancedSearchParams {
         tags.push(filter.value)
         break
       case 'date':
-        if (filter.comparison === '>' || filter.comparison === '>=') {
-          dateStart = filter.value
-        } else if (filter.comparison === '<' || filter.comparison === '<=') {
-          dateEnd = filter.value
+        if (filter.comparison === '>') {
+          dateStart = toLocalDayStart(filter.value)
+        } else if (filter.comparison === '>=') {
+          dateStart = toLocalDayStart(filter.value)
+        } else if (filter.comparison === '<') {
+          dateEnd = toLocalDayStart(filter.value)
+        } else if (filter.comparison === '<=') {
+          dateEnd = toLocalDayEnd(filter.value)
         } else if (filter.comparison === '=') {
-          // For exact date match, search within that day
-          dateStart = filter.value + 'T00:00:00.000Z'
-          dateEnd = filter.value + 'T23:59:59.999Z'
+          // For exact date match, search within that local day
+          dateStart = toLocalDayStart(filter.value)
+          dateEnd = toLocalDayEnd(filter.value)
         }
         break
       case 'dateRange':
-        dateStart = filter.value
-        dateEnd = filter.endValue
+        dateStart = toLocalDayStart(filter.value)
+        dateEnd = filter.endValue ? toLocalDayEnd(filter.endValue) : undefined
         break
     }
   }
