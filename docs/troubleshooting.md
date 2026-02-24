@@ -313,7 +313,7 @@ npm run build  # Test build locally first
 
 **Solution**:
 1. **Check Vercel region**:
-   - Verify `vercel.json` has `"regions": ["nrt1"]` (Tokyo)
+   - Verify `vercel.json` has `"regions": ["hnd1"]` (Tokyo)
    - Redeploy if changed
 
 2. **Check Supabase region**:
