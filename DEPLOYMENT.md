@@ -1,41 +1,31 @@
 # SimpleLink Deployment Guide
 
-This guide covers deploying SimpleLink to production using Supabase Cloud + Vercel.
+This guide covers deploying SimpleLink to production using Supabase CLI + Vercel.
+
+## Prerequisites
+
+- [Supabase CLI](https://supabase.com/docs/guides/cli/getting-started) installed
+- Supabase Cloud account and project created at https://supabase.com
+- Vercel account at https://vercel.com
+- GitHub repository connected to Vercel
 
 ## Quick Start
 
-### Prerequisites
+```bash
+# 1. Link to your Supabase Cloud project
+supabase link --project-ref <your-project-ref>
 
-- [ ] GitHub account with repository access
-- [ ] Supabase Cloud account (free tier available at https://supabase.com)
-- [ ] Vercel account (free tier available at https://vercel.com)
+# 2. Push all migrations to production
+supabase db push
 
-### Deployment Steps
+# 3. Deploy Edge Functions
+supabase functions deploy hello
 
-1. **Set up Supabase Cloud** (15-20 minutes)
-   - Create project and obtain credentials
-   - Migrate database schema
-   - Configure storage bucket
-
-2. **Deploy to Vercel** (5-10 minutes)
-   - Connect GitHub repository
-   - Configure environment variables
-   - Deploy
-
-3. **Verify & Test** (10-15 minutes)
-   - Test authentication flow
-   - Verify RLS policies
-   - Test file uploads
-
-**Total estimated time: 30-45 minutes**
-
-## Detailed Instructions
-
-See [docs/supabase-cloud-migration.md](./docs/supabase-cloud-migration.md) for complete step-by-step instructions.
+# Or use the deploy script:
+./scripts/deploy.sh
+```
 
 ## Architecture Overview
-
-### Production Stack
 
 ```
 ┌─────────────────┐
@@ -57,34 +47,175 @@ See [docs/supabase-cloud-migration.md](./docs/supabase-cloud-migration.md) for c
 └─────────────────┘
 ```
 
-### Key Features
+## Database Migrations
 
-- **Frontend**: Next.js 15 with App Router (deployed to Vercel)
-- **Backend**: Supabase Cloud (fully managed)
-- **Database**: PostgreSQL 15 with Row Level Security (RLS)
-- **Authentication**: Email + Password (magic links available)
-- **Storage**: Public bucket for note attachments
-- **Search**: Full-text search + fuzzy matching (pg_trgm)
+All schema is managed via `supabase/migrations/`. Migrations are applied in timestamp order.
+
+| Migration | Contents |
+|-----------|----------|
+| `20260225000001_create_notes_table.sql` | notes table, pg_trgm, indexes, trigger, RLS |
+| `20260225000002_create_storage_bucket.sql` | note-attachments bucket + 4 storage policies |
+| `20260225000003_create_advanced_search.sql` | `search_notes_advanced()` RPC + GRANT |
+| `20260225000004_create_tags_function.sql` | `get_recent_tags()` RPC + GRANT |
+
+### Applying migrations
+
+```bash
+# Push all pending migrations to production
+supabase db push
+
+# Reset local database and re-apply all migrations
+supabase db reset
+# Or use: ./scripts/reset-local.sh
+```
+
+## Local Development
+
+### ローカル環境の起動（Supabase CLI）
+
+Docker Compose の代わりに `supabase start` でローカル Supabase スタックを起動できる。
+データは完全にローカルに閉じており、本番DBには一切影響しない。
+
+```bash
+# ローカルスタック起動（初回は Docker イメージのダウンロードがある）
+supabase start
+```
+
+起動後、以下のような接続情報が表示される:
+
+```
+API URL: http://127.0.0.1:54321
+DB URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+Studio URL: http://127.0.0.1:54323
+Anon Key: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+```
+
+### フロントエンドをローカル環境に接続
+
+```bash
+cd frontend
+cp ../.env.local.example .env.local
+```
+
+`.env.local` に `supabase start` で表示された値を設定:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
+NEXT_PUBLIC_SUPABASE_ANON_KEY=<supabase start で表示された Anon Key>
+```
+
+```bash
+npm install
+npm run dev
+# → http://localhost:3000 でフロントエンドが起動
+# → http://127.0.0.1:54323 でローカルの Supabase Studio が使える
+```
+
+### マイグレーションの適用
+
+```bash
+# ローカルDBをリセットして全マイグレーションを再適用
+supabase db reset
+
+# マイグレーションを追加した後も同様
+supabase db reset
+```
+
+### ローカル環境の停止
+
+```bash
+supabase stop           # データを保持したまま停止
+supabase stop --no-backup  # データも削除して停止（クリーンリセット）
+```
+
+### 本番環境との使い分け
+
+| | ローカル (`supabase start`) | 本番 (Supabase Cloud) |
+|---|---|---|
+| フロントの URL | `http://127.0.0.1:54321` | `https://<ref>.supabase.co` |
+| `.env.local` | ローカルの URL / Anon Key | 本番の URL / Anon Key |
+| DB への影響 | なし（完全に独立） | あり |
+| Studio | `http://127.0.0.1:54323` | Supabase Dashboard |
+| スキーマ反映 | `supabase db reset` | `supabase db push` |
+
+**切り替え方法**: `frontend/.env.local` の2変数を書き換えるだけ。
+ローカル開発中は `.env.local` にローカルの値を入れ、本番確認したい場合は本番の値に変える。
+
+---
 
 ## Environment Variables
 
-### Required for Production
+### フロントエンド接続に必要な値の取得
 
-Copy `.env.production.example` to `.env.local` and fill in:
+**本番（Supabase Cloud）の場合:**
 
-```env
-NEXT_PUBLIC_SUPABASE_URL=https://xxxxx.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+Supabase Dashboard → Settings → API から取得:
+- **Project URL** → `NEXT_PUBLIC_SUPABASE_URL`
+- **anon public** → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+
+**ローカルの場合:**
+
+`supabase start` 実行時に表示される `API URL` と `anon key` を使う。
+または `supabase status` で再確認できる。
+
+### frontend/.env.local の設定
+
+```bash
+cd frontend
+cp ../.env.local.example .env.local
+# エディタで以下の2変数を設定
 ```
 
-Get these values from: Supabase Dashboard → Settings → API
+```env
+# 本番環境の場合
+NEXT_PUBLIC_SUPABASE_URL=https://eobfagbqscdzqpbxmfty.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 
-### Vercel Configuration
+# ローカル環境の場合
+# NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
+# NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+```
 
-Set the same environment variables in Vercel:
-1. Go to Project Settings → Environment Variables
-2. Add both variables for Production, Preview, and Development
-3. Redeploy to apply changes
+### 動作確認チェックリスト
+
+```bash
+cd frontend && npm run dev
+```
+
+1. [x] http://localhost:3000 が開く
+2. [x] サインアップ → メール確認（ローカルは不要）→ ログインできる
+3. [x] ノートを作成・保存できる
+4. [x] ファイルをアップロードできる
+5. [x] ログアウト後に他ユーザーのノートが見えないことを確認（RLS）
+
+ローカルでは Inbucket（メールサーバー）が `http://127.0.0.1:54324` で起動するため、
+確認メールも手元で確認できる。
+
+### Vercel へのデプロイ（本番公開）
+
+Vercel Dashboard → Project Settings → Environment Variables に追加:
+
+| Variable | Value | Environment |
+|----------|-------|-------------|
+| `NEXT_PUBLIC_SUPABASE_URL` | `https://eobfagbqscdzqpbxmfty.supabase.co` | Production, Preview, Development |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `eyJ...` | Production, Preview, Development |
+
+設定後に Vercel で再デプロイ（または main への push で自動デプロイ）。
+
+## CI/CD
+
+GitHub Actions workflows are configured in `.github/workflows/`:
+
+- **`ci.yml`** (PR trigger): Runs `supabase db reset` to verify migration integrity + frontend lint
+- **`deploy.yml`** (main push): Runs `supabase db push` + `supabase functions deploy`
+
+### Required GitHub Secrets
+
+| Secret | Description |
+|--------|-------------|
+| `SUPABASE_ACCESS_TOKEN` | From https://supabase.com/dashboard/account/tokens |
+| `SUPABASE_PROJECT_REF` | Your project reference ID (e.g. `abcdefghijklmnop`) |
+| `SUPABASE_DB_PASSWORD` | Your project database password |
 
 ## Security Checklist
 
@@ -95,24 +226,6 @@ Set the same environment variables in Vercel:
 - [ ] Service role key is NEVER exposed to the client
 - [ ] Custom domain with SSL/TLS (optional but recommended)
 - [ ] Rate limiting configured (consider Vercel WAF or Cloudflare)
-
-## Database Schema
-
-### Tables
-
-- **notes**: Stores all user notes/memos with markdown content
-  - Supports replies (threaded discussions)
-  - Supports reposts (sharing)
-  - Soft deletes with `deleted_at` timestamp
-  - Full-text search on content
-  - Auto-extracted titles from markdown headers
-
-### Storage Buckets
-
-- **note-attachments**: Public bucket for file attachments
-  - Users can upload to their own folder (`/<user_id>/...`)
-  - Anyone can view (public bucket)
-  - Users can only delete their own files
 
 ## Monitoring & Maintenance
 
@@ -129,126 +242,92 @@ Set the same environment variables in Vercel:
 - **Analytics**: Monitor traffic, performance metrics
 - **Logs**: View function logs, edge function errors
 
-### Recommended Monitoring Tools
-
-- **Uptime**: UptimeRobot, Pingdom (free tiers available)
-- **Errors**: Sentry for frontend error tracking
-- **Performance**: Vercel Analytics (built-in)
-
 ## Backup Strategy
 
 ### Supabase Cloud
 
 - **Automatic Backups**: Daily backups on Free tier, point-in-time recovery on Pro
 - **Manual Backups**: Use Supabase Dashboard → Database → Backups
-- **Download**: Export database via SQL Editor or pg_dump
+- **Download**: Export database via `pg_dump` or Dashboard
 
 ### Vercel
 
 - **Git-based**: All deployments are versioned via Git
 - **Rollback**: One-click rollback to previous deployment
-- **Branches**: Preview deployments for all branches
 
 ## Cost Estimation
 
-### Free Tier Limits
-
-| Service | Free Tier | Limits |
-|---------|-----------|--------|
-| Supabase | $0/month | 500MB DB, 1GB storage, 50K MAU |
-| Vercel | $0/month | 100GB bandwidth, unlimited deployments |
-
-### Paid Plans (if needed)
-
-| Service | Plan | Cost | Upgrades |
-|---------|------|------|----------|
-| Supabase | Pro | $25/month | 8GB DB, 100GB storage, daily backups |
-| Vercel | Pro | $20/month | 1TB bandwidth, advanced analytics |
-
-**Estimated cost for beta**: $0-45/month depending on usage.
-
-## Scaling Considerations
-
-### When to Upgrade
-
-- **Supabase**: Upgrade when you exceed 500MB database or 1GB storage
-- **Vercel**: Upgrade when you exceed 100GB monthly bandwidth
-
-### Performance Optimization
-
-- [ ] Enable Vercel Edge Cache for static assets
-- [ ] Use Vercel Image Optimization for uploaded images
-- [ ] Configure CDN for storage bucket (Supabase Pro)
-- [ ] Add database indexes for slow queries
-- [ ] Enable connection pooling (Supabase Supavisor)
+| Service | Free Tier | Paid Plan |
+|---------|-----------|-----------|
+| Supabase | $0/month (500MB DB, 1GB storage, 50K MAU) | Pro $25/month |
+| Vercel | $0/month (100GB bandwidth) | Pro $20/month |
 
 ## Troubleshooting
 
-### Common Issues
+### `supabase link` fails with "The system cannot find the file specified"
 
-1. **Authentication redirect fails**
-   - Check Supabase Auth settings → Redirect URLs
-   - Ensure Site URL matches your production domain
+`supabase/.temp/` ディレクトリが存在しない場合に発生する。手動で作成してから再実行:
 
-2. **File upload fails**
-   - Verify storage bucket exists and is public
-   - Check storage policies in Supabase Dashboard
-   - Ensure file size is under limit (default: 50MB)
-
-3. **RLS policies block queries**
-   - Test with SQL Editor using user JWT token
-   - Verify `auth.uid()` returns correct user ID
-   - Check policy logic in Table Editor → Policies
-
-4. **Environment variables not working**
-   - Verify variables are set in Vercel
-   - Ensure variables start with `NEXT_PUBLIC_` for client-side
-   - Redeploy after changing environment variables
-
-### Debug Mode
-
-Enable debug logging in local development:
-
-```env
-NEXT_PUBLIC_SUPABASE_URL=...
-NEXT_PUBLIC_SUPABASE_ANON_KEY=...
-NEXT_PUBLIC_DEBUG=true
+```bash
+mkdir -p supabase/.temp
+supabase link --project-ref <your-project-ref>
 ```
+
+project-ref は Supabase Dashboard → Settings → General の "Reference ID"（20文字）。
+`config.toml` の `[remotes.production]` の `project_id` もこの値に更新する:
+
+```toml
+[remotes.production]
+project_id = "eobfagbqscdzqpbxmfty"  # 実際のproject-refに置き換える
+```
+
+### `supabase db push` fails with `uuid_generate_v4() does not exist`
+
+Supabase Cloud では `uuid-ossp` 拡張がデフォルト無効のため `uuid_generate_v4()` が使えない。
+代わりに PostgreSQL 13+ 標準の `gen_random_uuid()` を使う（拡張不要）:
+
+```sql
+-- NG
+id UUID PRIMARY KEY DEFAULT uuid_generate_v4()
+-- OK
+id UUID PRIMARY KEY DEFAULT gen_random_uuid()
+```
+
+### Migration conflicts
+
+```bash
+# Check migration status
+supabase migration list
+
+# If remote is ahead, pull remote changes first
+supabase db pull
+```
+
+### Authentication redirect fails
+
+- Check Supabase Auth settings → Redirect URLs
+- Ensure Site URL matches your production domain
+
+### File upload fails
+
+- Verify storage bucket exists and is public
+- Check storage policies: `supabase db reset` in local, inspect via Dashboard in production
+- Ensure file size is under 50MB limit
+
+### RLS policies block queries
+
+- Test with SQL Editor using user JWT token
+- Verify `auth.uid()` returns correct user ID
+- Check policy logic in Table Editor → Policies
 
 ## Rollback Plan
 
-### If Deployment Fails
-
 1. **Vercel**: Click "Rollback" in Deployments tab
-2. **Supabase**: No rollback needed (data persists)
-3. **Local**: Keep Docker Compose setup for local development
-
-### Return to Self-Hosted
-
-1. Restore `.env` from `.env.example`
-2. Run `docker compose up -d`
-3. Note: Local database will be empty (restore from backup if needed)
-
-## Next Steps After Deployment
-
-1. [ ] Configure custom domain in Vercel
-2. [ ] Set up monitoring and alerts
-3. [ ] Enable Vercel Analytics
-4. [ ] Configure SMTP for production emails (optional)
-5. [ ] Review and fix remaining issues:
-   - [ ] Issue #42: ESLint errors
-   - [ ] Issue #28: File update/delete functionality
-   - [ ] Issue #31: Markdown rendering in timeline
-6. [ ] Add Japanese full-text search support (pg_bigm)
-7. [ ] Set up CI/CD for automated testing
-8. [ ] Create user documentation
+2. **Database**: Supabase supports point-in-time recovery on Pro tier
+3. **Local**: `./scripts/reset-local.sh` re-applies all migrations cleanly
 
 ## Support
 
+- **Supabase CLI docs**: https://supabase.com/docs/guides/cli
 - **Supabase**: https://supabase.com/docs
 - **Vercel**: https://vercel.com/docs
-- **SimpleLink**: Check GitHub Issues for known problems
-
-## License
-
-[Your License Here]

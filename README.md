@@ -4,9 +4,7 @@ A modern, privacy-focused note-taking application built with Next.js and Supabas
 
 ## 🚀 Quick Links
 
-- **[Deploy to Production](./DEPLOYMENT.md)** - Deploy with Supabase Cloud + Vercel (30 minutes)
-- **[Quick Deploy Guide](./docs/quick-deploy.md)** - Fast-track deployment steps
-- **[Migration Guide](./docs/supabase-cloud-migration.md)** - Detailed migration instructions
+- **[Deploy to Production](./DEPLOYMENT.md)** - Deploy with Supabase CLI + Vercel
 - **[Deployment Checklist](./docs/deployment-checklist.md)** - Comprehensive pre-launch checklist
 
 ## ✨ Features
@@ -32,6 +30,11 @@ SimpleLink can be deployed in two ways:
 
 ## 📦 Getting Started
 
+### Prerequisites
+
+- [Supabase CLI](https://supabase.com/docs/guides/cli/getting-started) (`brew install supabase/tap/supabase` or `scoop install supabase`)
+- Docker Desktop (for local development with Docker Compose)
+
 ### For Production Deployment
 
 See [DEPLOYMENT.md](./DEPLOYMENT.md) for complete instructions.
@@ -39,11 +42,32 @@ See [DEPLOYMENT.md](./DEPLOYMENT.md) for complete instructions.
 Quick start:
 ```bash
 # 1. Create Supabase Cloud project at https://supabase.com
-# 2. Run migrations from migration/ folder
+# 2. Link and push migrations
+supabase link --project-ref <your-project-ref>
+supabase db push
 # 3. Deploy to Vercel at https://vercel.com
 ```
 
-### For Local Development
+### For Local Development (Supabase CLI)
+
+```bash
+# Start local Supabase stack (PostgreSQL, Auth, Storage, etc.)
+supabase start
+
+# Apply all migrations
+supabase db reset
+
+# Start frontend
+cd frontend
+cp ../.env.local.example .env.local
+# Edit .env.local with credentials shown by `supabase start`
+npm install
+npm run dev
+```
+
+Visit http://localhost:3000
+
+### For Local Development (Docker Compose / Self-Hosted)
 
 1. **Start Supabase services**:
 ```bash
@@ -68,12 +92,11 @@ Visit http://localhost:3000
 ## 📖 Documentation
 
 ### Deployment
-- [DEPLOYMENT.md](./DEPLOYMENT.md) - Production deployment guide
-- [docs/quick-deploy.md](./docs/quick-deploy.md) - Quick reference
-- [docs/supabase-cloud-migration.md](./docs/supabase-cloud-migration.md) - Detailed migration steps
+- [DEPLOYMENT.md](./DEPLOYMENT.md) - Production deployment guide (CLI-based)
 - [docs/deployment-checklist.md](./docs/deployment-checklist.md) - Pre-launch checklist
 
 ### Development
+- [docs/local-development.md](./docs/local-development.md) - ローカル環境セットアップと本番との使い分け
 - [CLAUDE.md](./CLAUDE.md) - Architecture and development guide
 - [CHANGELOG.md](./CHANGELOG.md) - Service updates and changes
 - [versions.md](./versions.md) - Docker image version history

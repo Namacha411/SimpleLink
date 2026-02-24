@@ -1,9 +1,8 @@
--- SimpleLink Database Schema Migration for Supabase Cloud
--- Run this in Supabase Dashboard → SQL Editor
+-- SimpleLink Database Schema
+-- ノート（メモも含む統合テーブル）
 
--- Notes table (unified for both notes and memos)
 CREATE TABLE IF NOT EXISTS notes (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES auth.users(id),
   content TEXT NOT NULL,
   reply_to_id UUID REFERENCES notes(id) ON DELETE SET NULL,
@@ -13,7 +12,7 @@ CREATE TABLE IF NOT EXISTS notes (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- Title extraction (for search and sorting)
+-- タイトル抽出用（検索・ソート用）
 ALTER TABLE notes
 ADD COLUMN IF NOT EXISTS title_extracted TEXT
 GENERATED ALWAYS AS (
@@ -24,28 +23,27 @@ GENERATED ALWAYS AS (
   END
 ) STORED;
 
--- Indexes for performance
+-- インデックス
 CREATE INDEX IF NOT EXISTS idx_notes_user_created ON notes(user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_notes_reply_to ON notes(reply_to_id) WHERE reply_to_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_notes_repost_of ON notes(repost_of_id) WHERE repost_of_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_notes_deleted ON notes(deleted_at) WHERE deleted_at IS NOT NULL;
 
--- Title search index
+-- タイトル検索用
 CREATE INDEX IF NOT EXISTS idx_notes_title_extracted
   ON notes(title_extracted)
   WHERE title_extracted IS NOT NULL;
 
--- Full-text search index
--- NOTE: Using 'english' for now. For Japanese, consider using pg_bigm or other solutions
+-- 全文検索用
 CREATE INDEX IF NOT EXISTS idx_notes_content_fts
   ON notes USING GIN(to_tsvector('english', content));
 
--- Fuzzy search index (also supports tag search)
+-- 曖昧検索用（タグ検索もこれで対応）
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 CREATE INDEX IF NOT EXISTS idx_notes_content_trgm
   ON notes USING GIN(content gin_trgm_ops);
 
--- Auto-update updated_at trigger
+-- updated_at自動更新トリガー
 CREATE OR REPLACE FUNCTION update_updated_at()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -60,31 +58,31 @@ CREATE TRIGGER notes_updated_at
   FOR EACH ROW
   EXECUTE FUNCTION update_updated_at();
 
--- Enable Row Level Security
+-- RLSを有効化
 ALTER TABLE notes ENABLE ROW LEVEL SECURITY;
 
--- Drop existing policies if any
+-- 既存のポリシーを削除
 DROP POLICY IF EXISTS "users_select_own_notes" ON notes;
 DROP POLICY IF EXISTS "users_insert_own_notes" ON notes;
 DROP POLICY IF EXISTS "users_update_own_notes" ON notes;
 DROP POLICY IF EXISTS "users_delete_own_notes" ON notes;
 
--- SELECT policy: Users can only see their own notes
+-- 閲覧権限（自分のノートのみ）
 CREATE POLICY "users_select_own_notes"
   ON notes FOR SELECT
   USING (auth.uid() = user_id);
 
--- INSERT policy: Users can only create notes for themselves
+-- 作成権限
 CREATE POLICY "users_insert_own_notes"
   ON notes FOR INSERT
   WITH CHECK (auth.uid() = user_id);
 
--- UPDATE policy: Users can only update their own notes
+-- 更新権限
 CREATE POLICY "users_update_own_notes"
   ON notes FOR UPDATE
   USING (auth.uid() = user_id);
 
--- DELETE policy: Users can only delete their own notes
+-- 削除権限（物理削除用）
 CREATE POLICY "users_delete_own_notes"
   ON notes FOR DELETE
   USING (auth.uid() = user_id);

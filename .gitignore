@@ -5,3 +5,5 @@ volumes/storage
 .env.production
 test.http
 docker-compose.override.yml
+supabase/.temp/
+supabase/.branches/
