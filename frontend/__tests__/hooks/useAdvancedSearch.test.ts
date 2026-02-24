@@ -174,7 +174,7 @@ describe('useAdvancedSearch utilities', () => {
       expect(params.tags).toEqual(['work', 'urgent']);
     });
 
-    it('converts exact date to date range', () => {
+    it('converts exact date to date range using local timezone', () => {
       const filters = [
         {
           type: 'date' as const,
@@ -184,11 +184,11 @@ describe('useAdvancedSearch utilities', () => {
         },
       ];
       const params = filtersToParams(filters);
-      expect(params.dateStart).toBe('2024-01-15T00:00:00.000Z');
-      expect(params.dateEnd).toBe('2024-01-15T23:59:59.999Z');
+      expect(params.dateStart).toBe(new Date(2024, 0, 15, 0, 0, 0, 0).toISOString());
+      expect(params.dateEnd).toBe(new Date(2024, 0, 15, 23, 59, 59, 999).toISOString());
     });
 
-    it('sets dateStart for greater than comparison', () => {
+    it('sets dateStart for greater than comparison using local day start', () => {
       const filters = [
         {
           type: 'date' as const,
@@ -198,11 +198,11 @@ describe('useAdvancedSearch utilities', () => {
         },
       ];
       const params = filtersToParams(filters);
-      expect(params.dateStart).toBe('2024-01-01');
+      expect(params.dateStart).toBe(new Date(2024, 0, 1, 0, 0, 0, 0).toISOString());
       expect(params.dateEnd).toBeUndefined();
     });
 
-    it('sets dateEnd for less than comparison', () => {
+    it('sets dateEnd for less than comparison using local day start', () => {
       const filters = [
         {
           type: 'date' as const,
@@ -213,10 +213,10 @@ describe('useAdvancedSearch utilities', () => {
       ];
       const params = filtersToParams(filters);
       expect(params.dateStart).toBeUndefined();
-      expect(params.dateEnd).toBe('2024-12-31');
+      expect(params.dateEnd).toBe(new Date(2024, 11, 31, 0, 0, 0, 0).toISOString());
     });
 
-    it('handles dateRange filter', () => {
+    it('handles dateRange filter using local timezone', () => {
       const filters = [
         {
           type: 'dateRange' as const,
@@ -226,8 +226,8 @@ describe('useAdvancedSearch utilities', () => {
         },
       ];
       const params = filtersToParams(filters);
-      expect(params.dateStart).toBe('2024-01-01');
-      expect(params.dateEnd).toBe('2024-01-31');
+      expect(params.dateStart).toBe(new Date(2024, 0, 1, 0, 0, 0, 0).toISOString());
+      expect(params.dateEnd).toBe(new Date(2024, 0, 31, 23, 59, 59, 999).toISOString());
     });
 
     it('sets OR operator when present in filters', () => {
@@ -253,11 +253,11 @@ describe('useAdvancedSearch utilities', () => {
       const params = filtersToParams(filters);
       expect(params.keywords).toEqual(['project']);
       expect(params.tags).toEqual(['urgent']);
-      expect(params.dateStart).toBe('2024-01-01');
+      expect(params.dateStart).toBe(new Date(2024, 0, 1, 0, 0, 0, 0).toISOString());
       expect(params.operator).toBe('AND');
     });
 
-    it('handles >= and <= comparisons', () => {
+    it('handles >= comparison using local day start', () => {
       const filters = [
         {
           type: 'date' as const,
@@ -267,7 +267,20 @@ describe('useAdvancedSearch utilities', () => {
         },
       ];
       const params = filtersToParams(filters);
-      expect(params.dateStart).toBe('2024-01-01');
+      expect(params.dateStart).toBe(new Date(2024, 0, 1, 0, 0, 0, 0).toISOString());
+    });
+
+    it('handles <= comparison using local day end', () => {
+      const filters = [
+        {
+          type: 'date' as const,
+          value: '2024-01-31',
+          comparison: '<=' as const,
+          operator: 'AND' as const,
+        },
+      ];
+      const params = filtersToParams(filters);
+      expect(params.dateEnd).toBe(new Date(2024, 0, 31, 23, 59, 59, 999).toISOString());
     });
   });
 });
