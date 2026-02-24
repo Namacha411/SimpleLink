@@ -1,0 +1,3 @@
+[submodule ".claude"]
+	path = .claude
+	url = file:///c/Users/thdyk/claude-config.git
