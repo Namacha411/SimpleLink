@@ -25,6 +25,8 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined)
  *
  * Manages user authentication state using Supabase Auth.
  * Listens for auth state changes and provides authentication context to child components.
+ * @param root0
+ * @param root0.children
  */
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null)

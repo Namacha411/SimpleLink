@@ -2,14 +2,17 @@
 
 import { Suspense, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import Link from 'next/link'
 import { useAuth } from '@/contexts/AuthContext'
 import { useNoteIncludingDeleted } from '@/hooks/useNotes'
-import { Header } from '@/components/layout/Header'
 import { NoteForm } from '@/components/notes/NoteForm'
-import { Button } from '@/components/ui/button'
 import { getPreview, hasTitle, extractTitle } from '@/lib/markdown'
 
+/**
+ * Displays a preview of the note being replied to
+ * @param props - Component props
+ * @param props.noteId - ID of the note being replied to
+ * @returns JSX element showing the reply context
+ */
 function ReplyContext({ noteId }: { noteId: string }) {
   const { data: note, isLoading } = useNoteIncludingDeleted(noteId)
 
@@ -111,32 +114,23 @@ function NewNoteContent() {
     return null
   }
 
-  const pageTitle = replyToId ? '返信' : quoteId ? '引用' : '新規ノート'
+  const contextElement = (
+    <>
+      {replyToId && <ReplyContext noteId={replyToId} />}
+      {quoteId && <QuoteContext noteId={quoteId} />}
+    </>
+  )
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      <main className="container px-4 md:px-6 py-4 md:py-6">
-        <div className="max-w-2xl mx-auto">
-          <div className="flex items-center gap-4 mb-6">
-            <Link href="/">
-              <Button variant="ghost" size="sm">
-                ← 戻る
-              </Button>
-            </Link>
-            <h1 className="text-2xl font-bold">{pageTitle}</h1>
-          </div>
-
-          {replyToId && <ReplyContext noteId={replyToId} />}
-          {quoteId && <QuoteContext noteId={quoteId} />}
-
-          <NoteForm
-            mode="create"
-            replyToId={replyToId}
-            repostOfId={quoteId}
-          />
-        </div>
-      </main>
+    <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
+      <div className="bg-background rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
+        <NoteForm
+          mode="create"
+          replyToId={replyToId}
+          repostOfId={quoteId}
+          contextElement={contextElement}
+        />
+      </div>
     </div>
   )
 }
