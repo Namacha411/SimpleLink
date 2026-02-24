@@ -1,11 +1,13 @@
 import { test, expect } from '@playwright/test'
 
 const TEST_USER = {
-  email: 'test@example.com',
-  password: 'testpassword123',
+  email: process.env.E2E_TEST_EMAIL ?? '',
+  password: process.env.E2E_TEST_PASSWORD ?? '',
 }
 
-const ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyAgCiAgICAicm9sZSI6ICJhbm9uIiwKICAgICJpc3MiOiAic3VwYWJhc2UtZGVtbyIsCiAgICAiaWF0IjogMTY0MTc2OTIwMCwKICAgICJleHAiOiAxNzk5NTM1NjAwCn0.dc_X5iR_VP_qT0zsiyj_I_OZ2T9FtRU2BBNWN8Bu4GE'
+const ANON_KEY = process.env.E2E_SUPABASE_ANON_KEY ?? ''
+
+const hasCredentials = !!(TEST_USER.email && TEST_USER.password && ANON_KEY)
 
 test.describe('Advanced Search E2E Tests', () => {
   test.beforeEach(async ({ page }) => {
@@ -17,6 +19,7 @@ test.describe('Advanced Search E2E Tests', () => {
   })
 
   test('should verify search_notes_advanced function exists', async ({ page }) => {
+    test.skip(!hasCredentials, 'E2E credentials not set (E2E_TEST_EMAIL, E2E_TEST_PASSWORD, E2E_SUPABASE_ANON_KEY)')
     // Check if the RPC function is callable (will fail auth but proves function exists)
     const response = await page.request.post('http://localhost:8000/rest/v1/rpc/search_notes_advanced', {
       headers: {
@@ -42,6 +45,7 @@ test.describe('Advanced Search E2E Tests', () => {
   })
 
   test('should verify p_user_id parameter is removed from function', async ({ page }) => {
+    test.skip(!hasCredentials, 'E2E credentials not set (E2E_TEST_EMAIL, E2E_TEST_PASSWORD, E2E_SUPABASE_ANON_KEY)')
     // Try to call with old p_user_id parameter - should fail
     const response = await page.request.post('http://localhost:8000/rest/v1/rpc/search_notes_advanced', {
       headers: {
@@ -68,6 +72,7 @@ test.describe('Advanced Search E2E Tests', () => {
   })
 
   test('should verify note-images bucket is public', async ({ page }) => {
+    test.skip(!hasCredentials, 'E2E credentials not set (E2E_TEST_EMAIL, E2E_TEST_PASSWORD, E2E_SUPABASE_ANON_KEY)')
     // Check if public bucket endpoint works
     const response = await page.request.get('http://localhost:8000/storage/v1/object/public/note-images/', {
       headers: {
@@ -82,6 +87,7 @@ test.describe('Advanced Search E2E Tests', () => {
   })
 
   test('should login and perform keyword search', async ({ page }) => {
+    test.skip(!hasCredentials, 'E2E credentials not set (E2E_TEST_EMAIL, E2E_TEST_PASSWORD, E2E_SUPABASE_ANON_KEY)')
     // Login first
     await page.goto('/login')
     await page.fill('input[type="email"]', TEST_USER.email)
@@ -120,6 +126,7 @@ test.describe('Advanced Search E2E Tests', () => {
   })
 
   test('should login and perform tag search', async ({ page }) => {
+    test.skip(!hasCredentials, 'E2E credentials not set (E2E_TEST_EMAIL, E2E_TEST_PASSWORD, E2E_SUPABASE_ANON_KEY)')
     await page.goto('/login')
     await page.fill('input[type="email"]', TEST_USER.email)
     await page.fill('input[type="password"]', TEST_USER.password)
@@ -148,6 +155,7 @@ test.describe('Advanced Search E2E Tests', () => {
   })
 
   test('should login and perform date search', async ({ page }) => {
+    test.skip(!hasCredentials, 'E2E credentials not set (E2E_TEST_EMAIL, E2E_TEST_PASSWORD, E2E_SUPABASE_ANON_KEY)')
     await page.goto('/login')
     await page.fill('input[type="email"]', TEST_USER.email)
     await page.fill('input[type="password"]', TEST_USER.password)
