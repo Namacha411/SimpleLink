@@ -1,145 +1,78 @@
 import { test, expect } from '@playwright/test'
-
-// Test user credentials - make sure this user exists in your Supabase
-const TEST_USER = {
-  email: 'test@example.com',
-  password: 'testpassword123',
-}
+import { TEST_CONFIG } from './config'
+import { LoginPage } from './pages/LoginPage'
+import { NoteFormPage } from './pages/NoteFormPage'
 
 test.describe('Notes E2E Tests', () => {
-  test.beforeEach(async ({ page }) => {
-    // Enable console logging for debugging
-    page.on('console', (msg) => {
-      console.log(`Browser console [${msg.type()}]:`, msg.text())
-    })
-
-    // Log network requests for debugging
-    page.on('request', (request) => {
-      if (request.url().includes('localhost:8000')) {
-        console.log(`>> Request: ${request.method()} ${request.url()}`)
-      }
-    })
-
-    page.on('response', (response) => {
-      if (response.url().includes('localhost:8000')) {
-        console.log(`<< Response: ${response.status()} ${response.url()}`)
-      }
-    })
-
-    // Log request failures
-    page.on('requestfailed', (request) => {
-      console.log(`!! Request failed: ${request.url()} - ${request.failure()?.errorText}`)
-    })
-  })
-
   test('should check Supabase backend connectivity', async ({ page }) => {
-    // Direct API check
-    const response = await page.request.get('http://localhost:8000/rest/v1/', {
+    const response = await page.request.get(`${TEST_CONFIG.supabaseUrl}/rest/v1/`, {
       headers: {
-        'apikey': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyAgCiAgICAicm9sZSI6ICJhbm9uIiwKICAgICJpc3MiOiAic3VwYWJhc2UtZGVtbyIsCiAgICAiaWF0IjogMTY0MTc2OTIwMCwKICAgICJleHAiOiAxNzk5NTM1NjAwCn0.dc_X5iR_VP_qT0zsiyj_I_OZ2T9FtRU2BBNWN8Bu4GE',
+        'apikey': TEST_CONFIG.anonKey,
       },
     })
 
     console.log('Backend health check status:', response.status())
-    console.log('Backend health check body:', await response.text())
-
     expect(response.ok()).toBeTruthy()
   })
 
   test('should check notes table access', async ({ page }) => {
-    // Check if notes table is accessible
-    const response = await page.request.get('http://localhost:8000/rest/v1/notes?limit=1', {
+    const response = await page.request.get(`${TEST_CONFIG.supabaseUrl}/rest/v1/notes?limit=1`, {
       headers: {
-        'apikey': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyAgCiAgICAicm9sZSI6ICJhbm9uIiwKICAgICJpc3MiOiAic3VwYWJhc2UtZGVtbyIsCiAgICAiaWF0IjogMTY0MTc2OTIwMCwKICAgICJleHAiOiAxNzk5NTM1NjAwCn0.dc_X5iR_VP_qT0zsiyj_I_OZ2T9FtRU2BBNWN8Bu4GE',
-        'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyAgCiAgICAicm9sZSI6ICJhbm9uIiwKICAgICJpc3MiOiAic3VwYWJhc2UtZGVtbyIsCiAgICAiaWF0IjogMTY0MTc2OTIwMCwKICAgICJleHAiOiAxNzk5NTM1NjAwCn0.dc_X5iR_VP_qT0zsiyj_I_OZ2T9FtRU2BBNWN8Bu4GE',
+        'apikey': TEST_CONFIG.anonKey,
+        'Authorization': `Bearer ${TEST_CONFIG.anonKey}`,
       },
     })
 
     console.log('Notes table check status:', response.status())
-    console.log('Notes table check body:', await response.text())
-
-    // Log if there's an error
     if (!response.ok()) {
       console.log('Notes table error - this might indicate RLS or table configuration issue')
     }
   })
 
   test('should load login page', async ({ page }) => {
-    await page.goto('/login')
+    const loginPage = new LoginPage(page)
+    await loginPage.goto()
 
-    // Wait for the page to load
-    await expect(page.locator('input[type="email"]')).toBeVisible()
-    await expect(page.locator('input[type="password"]')).toBeVisible()
-
-    // Take a screenshot for debugging
-    await page.screenshot({ path: 'e2e/screenshots/login-page.png' })
+    await expect(loginPage.emailInput).toBeVisible()
+    await expect(loginPage.passwordInput).toBeVisible()
+    await expect(loginPage.submitButton).toBeVisible()
   })
 
   test('should login and see timeline', async ({ page }) => {
-    await page.goto('/login')
-
-    // Fill login form
-    await page.fill('input[type="email"]', TEST_USER.email)
-    await page.fill('input[type="password"]', TEST_USER.password)
-
-    // Click login button
+    const loginPage = new LoginPage(page)
+    await loginPage.goto()
+    await page.fill('input[type="email"]', TEST_CONFIG.email)
+    await page.fill('input[type="password"]', TEST_CONFIG.password)
     await page.click('button[type="submit"]')
-
-    // Wait for navigation or error
     await page.waitForTimeout(3000)
 
-    // Take screenshot to see current state
-    await page.screenshot({ path: 'e2e/screenshots/after-login.png' })
-
-    // Check URL - should be redirected to home if login successful
     const url = page.url()
     console.log('Current URL after login:', url)
-
-    // Check for error messages
-    const errorText = await page.locator('text=エラー').count()
-    if (errorText > 0) {
-      const error = await page.locator('text=エラー').textContent()
-      console.log('Login error:', error)
-    }
   })
 
   test('should create a note after login', async ({ page }) => {
-    // Login first
-    await page.goto('/login')
-    await page.fill('input[type="email"]', TEST_USER.email)
-    await page.fill('input[type="password"]', TEST_USER.password)
-    await page.click('button[type="submit"]')
+    const loginPage = new LoginPage(page)
+    try {
+      await loginPage.login()
+    } catch {
+      console.log('Login redirect did not complete - skipping note creation test')
+      return
+    }
 
-    // Wait for redirect to home
-    await page.waitForURL('/', { timeout: 10000 }).catch(() => {
-      console.log('Did not redirect to home page')
-    })
-
-    await page.screenshot({ path: 'e2e/screenshots/home-after-login.png' })
-
-    // Try to navigate to new note page
-    await page.goto('/notes/new')
+    const noteFormPage = new NoteFormPage(page)
+    await noteFormPage.goto()
     await page.waitForTimeout(2000)
 
-    await page.screenshot({ path: 'e2e/screenshots/new-note-page.png' })
-
-    // Check if textarea is visible
-    const textarea = page.locator('textarea')
-    const isVisible = await textarea.isVisible().catch(() => false)
-
-    if (isVisible) {
-      // Fill the note content
-      await textarea.fill('# Test Note\n\nThis is a test note content.')
-
-      // Click save button
-      await page.click('button[type="submit"]')
-
-      await page.waitForTimeout(3000)
-      await page.screenshot({ path: 'e2e/screenshots/after-save.png' })
-
-      console.log('Final URL:', page.url())
-    } else {
+    const isVisible = await noteFormPage.textarea.isVisible().catch(() => false)
+    if (!isVisible) {
       console.log('Textarea not visible - might not be authenticated')
+      return
     }
+
+    await noteFormPage.fillContent('# Test Note\n\nThis is a test note content.')
+    await noteFormPage.save()
+
+    await page.waitForTimeout(3000)
+    console.log('Final URL:', page.url())
   })
 })

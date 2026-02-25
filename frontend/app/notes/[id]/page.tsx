@@ -11,6 +11,7 @@ import { MarkdownContent } from '@/components/notes/MarkdownContent'
 import { downloadMarkdown } from '@/lib/export'
 import { ReplyIndicator } from '@/components/notes/ReplyIndicator'
 import { RepostIndicator } from '@/components/notes/RepostIndicator'
+import { ReferencingNotesList } from '@/components/notes/ReferencingNotesList'
 import { X, Edit2, Download } from 'lucide-react'
 
 /**
@@ -90,7 +91,7 @@ export default function NoteDetailPage() {
     return (
       <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
         <div className="bg-background rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col" role="dialog" aria-modal="true">
-          <NoteForm note={note} mode="edit" />
+          <NoteForm note={note} mode="edit" onClose={() => setIsEditing(false)} />
         </div>
       </div>
     )
@@ -142,6 +143,8 @@ export default function NoteDetailPage() {
           <MarkdownContent content={note.content.replace(/^#\s+.+\n?/, '')} variant="full" />
 
           {note.repost_of_id && <RepostIndicator repostOfId={note.repost_of_id} />}
+
+          <ReferencingNotesList noteId={note.id} />
         </div>
 
         {/* Footer */}

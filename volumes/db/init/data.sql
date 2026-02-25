@@ -86,7 +86,6 @@ CREATE POLICY "users_update_own_notes"
 CREATE POLICY "users_delete_own_notes"
   ON notes FOR DELETE
   USING (auth.uid() = user_id);
-
 -- Storage bucket and policies for note attachments
 
 -- note-attachments bucket
@@ -128,7 +127,6 @@ USING (
   bucket_id = 'note-attachments' AND
   auth.uid()::text = (storage.foldername(name))[1]
 );
-
 -- Advanced Search RPC Function
 -- Supports keywords, tags, date filtering with AND/OR operators
 
@@ -238,7 +236,6 @@ GRANT EXECUTE ON FUNCTION search_notes_advanced TO authenticated;
 
 -- Add comment for documentation
 COMMENT ON FUNCTION search_notes_advanced IS 'Advanced search function supporting keywords, tags, date ranges with AND/OR operators';
-
 -- 最近使用したタグを頻度順で取得するRPC関数
 CREATE OR REPLACE FUNCTION get_recent_tags(
   p_user_id UUID,
@@ -261,3 +258,50 @@ $$ LANGUAGE plpgsql STABLE;
 
 -- Grant execute permission to authenticated users
 GRANT EXECUTE ON FUNCTION get_recent_tags TO authenticated;
+-- Get notes that quote (repost) a specific note
+CREATE OR REPLACE FUNCTION get_quoting_notes(p_note_id UUID)
+RETURNS SETOF notes
+LANGUAGE plpgsql
+SECURITY DEFINER
+AS $$
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'Not authenticated';
+  END IF;
+
+  RETURN QUERY
+  SELECT * FROM notes
+  WHERE repost_of_id = p_note_id
+    AND user_id = auth.uid()
+    AND deleted_at IS NULL
+  ORDER BY created_at DESC;
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION get_quoting_notes TO authenticated;
+
+COMMENT ON FUNCTION get_quoting_notes IS 'Returns notes that quote (repost) the specified note, for the authenticated user';
+
+-- Get notes that reply to a specific note
+CREATE OR REPLACE FUNCTION get_reply_notes(p_note_id UUID)
+RETURNS SETOF notes
+LANGUAGE plpgsql
+SECURITY DEFINER
+AS $$
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'Not authenticated';
+  END IF;
+
+  RETURN QUERY
+  SELECT * FROM notes
+  WHERE reply_to_id = p_note_id
+    AND user_id = auth.uid()
+    AND deleted_at IS NULL
+  ORDER BY created_at DESC;
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION get_reply_notes TO authenticated;
+
+COMMENT ON FUNCTION get_reply_notes IS 'Returns notes that reply to the specified note, for the authenticated user';

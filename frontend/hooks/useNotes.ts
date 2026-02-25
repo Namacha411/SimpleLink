@@ -94,6 +94,56 @@ export function useNoteIncludingDeleted(id: string | null | undefined) {
 }
 
 /**
+ * Fetch notes that quote (repost) a specific note.
+ *
+ * @param noteId - The note ID to find quotes for
+ * @returns Query result with array of quoting Note objects
+ */
+export function useQuotingNotes(noteId: string) {
+  const supabase = createClient()
+
+  return useQuery({
+    queryKey: [...noteKeys.detail(noteId), 'quoting'],
+    queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) throw new Error('Not authenticated')
+
+      const { data, error } = await supabase
+        .rpc('get_quoting_notes', { p_note_id: noteId })
+
+      if (error) throw error
+      return data as Note[]
+    },
+    enabled: !!noteId,
+  })
+}
+
+/**
+ * Fetch notes that reply to a specific note.
+ *
+ * @param noteId - The note ID to find replies for
+ * @returns Query result with array of reply Note objects
+ */
+export function useReplyNotes(noteId: string) {
+  const supabase = createClient()
+
+  return useQuery({
+    queryKey: [...noteKeys.detail(noteId), 'replies'],
+    queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) throw new Error('Not authenticated')
+
+      const { data, error } = await supabase
+        .rpc('get_reply_notes', { p_note_id: noteId })
+
+      if (error) throw error
+      return data as Note[]
+    },
+    enabled: !!noteId,
+  })
+}
+
+/**
  * Create a new note mutation.
  *
  * Creates a note with optional reply_to_id or repost_of_id for threads and reposts.
