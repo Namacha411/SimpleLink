@@ -18,6 +18,8 @@
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:headed": "playwright test --headed",
     "test": "npm run test:unit && npm run test:e2e",
+    "env:local": "node ../scripts/switch-env.js local",
+    "env:cloud": "node ../scripts/switch-env.js cloud",
     "ci": "npm run check && npm run test"
   },
   "dependencies": {
