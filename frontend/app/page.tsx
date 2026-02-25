@@ -38,18 +38,16 @@ export default function Home() {
       <Header />
       <div className="flex">
         <Sidebar />
-        <main className="flex-1 p-4 md:p-6 pb-20 md:pb-6">
-          <div className="max-w-2xl mx-auto">
-            <div className="flex items-center justify-end mb-4 md:hidden">
-              <Link href="/notes/new">
-                <Button className="bg-blue-500 hover:bg-blue-600 text-white">
-                  <SquarePen className="w-4 h-4 mr-2" />
-                  新規作成
-                </Button>
-              </Link>
-            </div>
-            <Timeline />
+        <main className="flex-1 px-2 pt-3 pb-20 md:pb-4 md:px-4">
+          <div className="flex items-center justify-end mb-3 md:hidden">
+            <Link href="/notes/new">
+              <Button className="bg-blue-500 hover:bg-blue-600 text-white">
+                <SquarePen className="w-4 h-4 mr-2" />
+                新規作成
+              </Button>
+            </Link>
           </div>
+          <Timeline />
         </main>
       </div>
 
