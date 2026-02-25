@@ -47,8 +47,8 @@ export default function NoteDetailPage() {
 
   if (error || !note) {
     return (
-      <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
-        <div className="bg-background rounded-lg shadow-xl p-6 max-w-md text-center" role="dialog" aria-modal="true">
+      <div className="fixed inset-0 bg-background flex items-center justify-center z-50">
+        <div className="p-6 text-center" role="dialog" aria-modal="true">
           <p className="text-red-600 mb-4">ノートが見つかりません</p>
           <Button variant="outline" onClick={() => router.push('/')}>
             タイムラインに戻る
@@ -89,8 +89,8 @@ export default function NoteDetailPage() {
 
   if (isEditing) {
     return (
-      <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
-        <div className="bg-background rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col" role="dialog" aria-modal="true">
+      <div className="fixed inset-0 bg-background flex flex-col z-50">
+        <div className="flex-1 overflow-hidden flex flex-col" role="dialog" aria-modal="true">
           <NoteForm note={note} mode="edit" onClose={() => setIsEditing(false)} />
         </div>
       </div>
@@ -98,78 +98,76 @@ export default function NoteDetailPage() {
   }
 
   return (
-    <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
-      <div className="bg-background rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-auto flex flex-col" role="dialog" aria-modal="true">
-        {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-gray-200">
-          <h2 className="text-lg font-semibold text-gray-900">{noteTitle}</h2>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setIsEditing(true)}
-            >
-              <Edit2 className="w-4 h-4 mr-1" />
-              編集
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => downloadMarkdown(note)}
-            >
-              <Download className="w-4 h-4 mr-1" />
-              ダウンロード
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleClose}
-              className="text-gray-600 hover:text-gray-900"
-              aria-label="閉じる"
-            >
-              <X className="w-5 h-5" />
-            </Button>
-          </div>
+    <div className="fixed inset-0 bg-background flex flex-col z-50" role="dialog" aria-modal="true">
+      {/* Header */}
+      <div className="flex items-center justify-between p-4 border-b border-gray-200">
+        <h2 className="text-lg font-semibold text-gray-900">{noteTitle}</h2>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setIsEditing(true)}
+          >
+            <Edit2 className="w-4 h-4 mr-1" />
+            編集
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => downloadMarkdown(note)}
+          >
+            <Download className="w-4 h-4 mr-1" />
+            ダウンロード
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleClose}
+            className="text-gray-600 hover:text-gray-900"
+            aria-label="閉じる"
+          >
+            <X className="w-5 h-5" />
+          </Button>
         </div>
+      </div>
 
-        {/* Body */}
-        <div className="flex-1 p-6 overflow-auto">
-          {note.reply_to_id && (
-            <div className="mb-4">
-              <ReplyIndicator replyToId={note.reply_to_id} />
-            </div>
-          )}
-
-          <MarkdownContent content={note.content.replace(/^#\s+.+\n?/, '')} variant="full" />
-
-          {note.repost_of_id && <RepostIndicator repostOfId={note.repost_of_id} />}
-
-          <ReferencingNotesList noteId={note.id} />
-        </div>
-
-        {/* Footer */}
-        <div className="flex items-center justify-between p-4 border-t border-gray-200">
-          <p className="text-sm text-gray-600">
-            {formattedDate}
-          </p>
-          <div className="flex gap-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-gray-600 hover:text-gray-900"
-              onClick={handleReply}
-            >
-              返信
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-gray-600 hover:text-gray-900"
-              onClick={handleQuote}
-            >
-              引用
-            </Button>
+      {/* Body */}
+      <div className="flex-1 overflow-auto p-6">
+        {note.reply_to_id && (
+          <div className="mb-4">
+            <ReplyIndicator replyToId={note.reply_to_id} />
           </div>
+        )}
+
+        <MarkdownContent content={note.content.replace(/^#\s+.+\n?/, '')} variant="full" />
+
+        {note.repost_of_id && <RepostIndicator repostOfId={note.repost_of_id} />}
+
+        <ReferencingNotesList noteId={note.id} />
+      </div>
+
+      {/* Footer */}
+      <div className="flex items-center justify-between p-4 border-t border-gray-200">
+        <p className="text-sm text-gray-600">
+          {formattedDate}
+        </p>
+        <div className="flex gap-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-gray-600 hover:text-gray-900"
+            onClick={handleReply}
+          >
+            返信
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-gray-600 hover:text-gray-900"
+            onClick={handleQuote}
+          >
+            引用
+          </Button>
         </div>
       </div>
     </div>
