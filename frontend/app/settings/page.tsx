@@ -33,6 +33,11 @@ export default function SettingsPage() {
 
   const settingsItems = [
     {
+      href: '/settings/account',
+      title: 'アカウント',
+      description: 'メールアドレス・パスワードの変更、アカウントの削除',
+    },
+    {
       href: '/settings/export',
       title: 'エクスポート',
       description: 'ノートをMarkdownファイルとしてダウンロード',
