@@ -9,7 +9,8 @@
 3. [Supabaseの起動と停止](#supabaseの起動と停止)
 4. [フロントエンドの起動](#フロントエンドの起動)
 5. [よく使うコマンド](#よく使うコマンド)
-6. [トラブルシューティング](#トラブルシューティング)
+6. [ユーティリティスクリプト](#ユーティリティスクリプト)
+7. [トラブルシューティング](#トラブルシューティング)
 
 ## 必要な環境
 
@@ -303,6 +304,51 @@ docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml up -d
 # または、スキーマだけ再適用
 docker exec -i supabase-db psql -U postgres -d postgres < volumes/db/init/data.sql
 ```
+
+## ユーティリティスクリプト
+
+`scripts/` ディレクトリには Node.js 製のスクリプトが用意されています。bash・PowerShell どちらからでも同じコマンドで実行できます。
+
+### 環境の切り替え（switch-env.js）
+
+フロントエンドの接続先をローカル Supabase CLI と本番 Supabase Cloud の間で切り替えます。
+
+```bash
+# ローカル Supabase CLI に切り替え（supabase start が必要）
+node scripts/switch-env.js local
+
+# 本番 Supabase Cloud に切り替え（frontend/.env.cloud が必要）
+node scripts/switch-env.js cloud
+```
+
+切り替えると `frontend/.env.local` が書き換えられます。開発時は `local`、本番確認時は `cloud` を使います。
+
+### 本番デプロイ（deploy.js）
+
+データベースマイグレーションの適用と Edge Functions のデプロイをまとめて行います。
+
+```bash
+node scripts/deploy.js
+```
+
+実行前に以下が必要です：
+
+```bash
+# Supabase プロジェクトとリンク済みであること
+supabase link --project-ref <project-ref>
+
+# 環境変数（CI では Secrets で管理）
+# SUPABASE_ACCESS_TOKEN
+# SUPABASE_DB_PASSWORD
+```
+
+実行内容：
+
+1. `supabase db push` — マイグレーションを本番 DB に適用
+2. `supabase functions deploy hello` — hello 関数をデプロイ
+3. `supabase functions deploy delete-user` — delete-user 関数をデプロイ
+
+> **CI/CD**: `main` ブランチへの push 時に GitHub Actions が自動で `node scripts/deploy.js` を実行します（`.github/workflows/deploy.yml`）。手動実行は通常不要です。
 
 ## 次のステップ
 
