@@ -152,12 +152,14 @@ All configuration is centralized in `.env`:
 
 ### Database Schema (Single Source of Truth)
 
-`supabase/migrations/` がスキーマの唯一のソース。4つのマイグレーションファイルで構成:
+`supabase/migrations/` がスキーマの唯一のソース。6つのマイグレーションファイルで構成:
 
 - `20260225000001_create_notes_table.sql` - notesテーブル、RLS、インデックス
 - `20260225000002_create_storage_bucket.sql` - note-attachmentsバケット + 4ポリシー
 - `20260225000003_create_advanced_search.sql` - `search_notes_advanced()` RPC
 - `20260225000004_create_tags_function.sql` - `get_recent_tags()` RPC
+- `20260225000005_create_get_referencing_notes.sql` - `get_quoting_notes()` / `get_reply_notes()` RPC
+- `20260226000001_fix_advisor_warnings.sql` - Supabase Advisor指摘修正（search_path固定、RLS最適化、未使用インデックス削除、pg_trgmスキーマ移動）
 
 **Docker Compose同期**: `./scripts/generate-init-sql.sh` を実行すると、マイグレーションを結合して `volumes/db/init/data.sql` を生成します。マイグレーション追加時は必ず実行してください。
 
