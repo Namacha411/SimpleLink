@@ -52,6 +52,11 @@ export default function SettingsPage() {
       title: 'ゴミ箱',
       description: '削除したノートの復元・完全削除',
     },
+    {
+      href: '/settings/api',
+      title: 'API アクセス',
+      description: 'AIツール連携用のアクセストークンとAPI URLを確認',
+    },
   ]
 
   return (
