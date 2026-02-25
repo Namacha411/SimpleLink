@@ -5,6 +5,7 @@ const commands = [
   'supabase db push',
   'supabase functions deploy hello',
   'supabase functions deploy delete-user',
+  'supabase functions deploy api',
 ]
 
 for (const cmd of commands) {

@@ -200,6 +200,55 @@ Logs and analytics use Vector → Logflare pipeline:
 - `.github/workflows/ci.yml` - PR migration integrity check
 - `.github/workflows/deploy.yml` - Auto-deploy on main push
 
+## AI-Friendly REST API (`/functions/v1/api`)
+
+A single Edge Function provides a standard RESTful API requiring only `Authorization: Bearer <jwt>`.
+
+Base URL: `{SUPABASE_URL}/functions/v1/api`
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/notes` | List notes (cursor pagination: `?limit=50&cursor=<iso>`) |
+| GET | `/notes/:id` | Get single note |
+| POST | `/notes` | Create note (`{"content":"...","reply_to_id?":"...","repost_of_id?":"..."}`) |
+| PATCH | `/notes/:id` | Update note (`{"content":"..."}`) |
+| DELETE | `/notes/:id` | Soft delete note |
+| GET | `/search` | Search (`?q=keyword+%23tag&tags=t1,t2&date_start=&date_end=&operator=AND`) |
+| GET | `/tags` | Recent tags (`?limit=20`) |
+| GET | `/notes/:id/replies` | Replies to a note |
+| GET | `/notes/:id/quotes` | Notes that quote a note |
+
+Response format: `{"data": ...}` or `{"error": {"code": "...", "message": "..."}}`. List endpoints include `"next_cursor"`.
+
+### Usage Examples
+
+```bash
+# Get JWT token
+TOKEN=$(curl -s "$SUPABASE_URL/auth/v1/token?grant_type=password" \
+  -H "apikey: $ANON_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"user@example.com","password":"password"}' | jq -r '.access_token')
+
+# List notes
+curl "$SUPABASE_URL/functions/v1/api/notes" -H "Authorization: Bearer $TOKEN"
+
+# Create note
+curl -X POST "$SUPABASE_URL/functions/v1/api/notes" \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"content":"# Hello\nWorld #test"}'
+
+# Search
+curl "$SUPABASE_URL/functions/v1/api/search?q=hello+%23test" -H "Authorization: Bearer $TOKEN"
+
+# Get tags
+curl "$SUPABASE_URL/functions/v1/api/tags" -H "Authorization: Bearer $TOKEN"
+```
+
+### Files
+
+- `supabase/functions/api/index.ts` — Supabase Cloud deployment
+- `volumes/functions/api/index.ts` — Docker Compose self-hosted copy (identical)
+
 ## Common Issues
 
 - Always check `CHANGELOG.md` before updating for breaking changes
