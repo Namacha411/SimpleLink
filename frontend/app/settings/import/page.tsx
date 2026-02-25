@@ -25,7 +25,7 @@ export default function ImportPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="h-screen flex items-center justify-center">
         <div className="text-muted-foreground">読み込み中...</div>
       </div>
     )
@@ -62,11 +62,11 @@ export default function ImportPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="flex flex-col h-screen overflow-hidden bg-background">
       <Header />
-      <div className="flex">
+      <div className="flex flex-1 overflow-hidden">
         <Sidebar />
-        <main className="flex-1 p-6">
+        <main className="flex-1 p-6 overflow-y-auto">
           <div className="max-w-2xl mx-auto">
             <div className="flex items-center gap-2 mb-6">
               <Link href="/settings" className="text-muted-foreground hover:text-foreground">

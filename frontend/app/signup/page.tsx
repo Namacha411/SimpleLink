@@ -37,7 +37,7 @@ export default function SignupPage() {
 
   if (success) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
+      <div className="h-screen flex items-center justify-center bg-background">
         <div className="max-w-md w-full p-8">
           <div className="bg-card border border-border rounded-lg p-6 text-center">
             <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-4" />
@@ -57,7 +57,7 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background">
+    <div className="h-screen flex items-center justify-center bg-background">
       <div className="max-w-md w-full p-8">
         <div className="text-center mb-8">
           <h1 className="text-2xl font-bold mb-2">SimpleLink</h1>
