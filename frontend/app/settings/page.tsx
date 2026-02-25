@@ -21,7 +21,7 @@ export default function SettingsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="h-screen flex items-center justify-center">
         <div className="text-muted-foreground">読み込み中...</div>
       </div>
     )
@@ -50,11 +50,11 @@ export default function SettingsPage() {
   ]
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="flex flex-col h-screen overflow-hidden bg-background">
       <Header />
-      <div className="flex">
+      <div className="flex flex-1 overflow-hidden">
         <Sidebar />
-        <main className="flex-1 p-4 md:p-6 pb-20 md:pb-6">
+        <main className="flex-1 p-4 md:p-6 pb-20 md:pb-6 overflow-y-auto">
           <div className="max-w-2xl mx-auto">
             <h1 className="text-2xl font-bold mb-6">設定</h1>
 
