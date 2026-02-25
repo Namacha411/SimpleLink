@@ -57,7 +57,7 @@ export default function Home() {
       <button
         className="fixed bottom-20 md:bottom-6 right-4 md:right-6 w-12 h-12 bg-blue-500 hover:bg-blue-600 text-white rounded-full shadow-lg flex items-center justify-center transition-colors z-40"
         title="ヘルプ"
-        onClick={() => alert('ヘルプ機能は準備中です')}
+        onClick={() => router.push('/help')}
       >
         <HelpCircle className="w-6 h-6" />
       </button>
