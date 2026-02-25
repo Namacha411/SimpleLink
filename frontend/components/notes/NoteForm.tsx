@@ -15,9 +15,10 @@ interface NoteFormProps {
   replyToId?: string
   repostOfId?: string
   contextElement?: React.ReactNode
+  onClose?: () => void
 }
 
-export function NoteForm({ note, mode, replyToId, repostOfId, contextElement }: NoteFormProps) {
+export function NoteForm({ note, mode, replyToId, repostOfId, contextElement, onClose }: NoteFormProps) {
   const [content, setContent] = useState(note?.content ?? '')
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const router = useRouter()
@@ -44,7 +45,11 @@ export function NoteForm({ note, mode, replyToId, repostOfId, contextElement }: 
         router.push('/')
       } else if (note) {
         await updateNote.mutateAsync({ id: note.id, input: { content: content.trim() } })
-        router.push(`/notes/${note.id}`)
+        if (onClose) {
+          onClose()
+        } else {
+          router.push(`/notes/${note.id}`)
+        }
       }
     } catch (error) {
       console.error('Failed to save note:', error)
@@ -69,7 +74,9 @@ export function NoteForm({ note, mode, replyToId, repostOfId, contextElement }: 
   }
 
   const handleClose = () => {
-    if (mode === 'edit' && note) {
+    if (onClose) {
+      onClose()
+    } else if (mode === 'edit' && note) {
       router.push(`/notes/${note.id}`)
     } else {
       router.push('/')
