@@ -7,11 +7,11 @@ type AuthFixtures = {
 }
 
 export const test = base.extend<AuthFixtures>({
-  authenticatedPage: async ({ page }, use) => {
+  authenticatedPage: async ({ page }, applyFixture) => {
     const loginPage = new LoginPage(page)
     const homePage = new HomePage(page)
     await loginPage.login()
-    await use({ loginPage, homePage })
+    await applyFixture({ loginPage, homePage })
   },
 })
 
