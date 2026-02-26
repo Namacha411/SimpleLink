@@ -248,14 +248,14 @@ export function NoteForm({ note, mode, replyToId, repostOfId, contextElement, on
       )}
 
       {/* Textarea */}
-      <div className="flex-1 p-4">
+      <div className="flex-1 overflow-auto p-4">
         <Textarea
           value={content}
           onChange={(e) => setContent(e.target.value)}
           onKeyDown={handleKeyDown}
           onPaste={handlePaste}
           placeholder="# ノートのタイトル&#10;&#10;ここに内容を書く...&#10;&#10;#タグ で検索可能なタグを追加できます"
-          className="min-h-[400px] resize-none font-mono text-sm w-full border-gray-300"
+          className="min-h-[200px] resize-y font-mono text-sm w-full border-gray-300"
           autoFocus
         />
       </div>

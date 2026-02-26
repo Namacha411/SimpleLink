@@ -89,7 +89,7 @@ export default function NoteDetailPage() {
 
   if (isEditing) {
     return (
-      <div className="fixed inset-0 bg-background flex flex-col z-50">
+      <div className="fixed inset-0 h-[100dvh] bg-background flex flex-col z-50">
         <div className="flex-1 overflow-hidden flex flex-col" role="dialog" aria-modal="true">
           <NoteForm note={note} mode="edit" onClose={() => setIsEditing(false)} />
         </div>

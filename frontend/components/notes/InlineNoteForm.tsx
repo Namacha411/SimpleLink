@@ -169,7 +169,7 @@ export function InlineNoteForm() {
         onKeyDown={handleKeyDown}
         onPaste={handlePaste}
         placeholder={isDragOver ? 'ファイルをドロップしてアップロード' : '新しいノートを作成... (# タイトル で始めるとノートカード表示)'}
-        className={`resize-none border-0 p-0 focus-visible:ring-0 text-sm ${isFocused ? 'min-h-[100px]' : 'min-h-[60px]'}`}
+        className={`resize-y border-0 p-0 focus-visible:ring-0 text-sm max-h-[50vh] overflow-auto ${isFocused ? 'min-h-[100px]' : 'min-h-[60px]'}`}
       />
 
       <div className="flex items-center justify-between mt-3 pt-3 border-t border-border">
