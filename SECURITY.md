@@ -40,7 +40,7 @@ When deploying this application:
 
 1. **Environment Variables**
    - Never commit `.env` files to version control
-   - Regenerate all secrets using `./utils/generate-keys.sh` for production
+   - Regenerate all secrets using `./docker/scripts/generate-keys.sh` for production
    - Use strong, unique passwords for all services
 
 2. **Database Security**
@@ -118,7 +118,7 @@ All database tables should have RLS policies enabled. Current policies:
 - Users can only upload files to their own storage folders
 - Anonymous access is restricted
 
-Review RLS policies in `volumes/db/init/*.sql` files.
+Review RLS policies in `docker/volumes/db/init/*.sql` files.
 
 ### File Upload Security
 

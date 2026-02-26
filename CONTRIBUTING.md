@@ -20,14 +20,14 @@ Thank you for your interest in contributing! This document provides guidelines a
 
 2. Set up environment variables:
    ```bash
-   cp .env.example .env
-   # Edit .env with your configuration
+   cp docker/.env.example docker/.env
+   # Edit docker/.env with your configuration
    ```
 
 3. Start the development environment:
    ```bash
    # Start Supabase services
-   docker compose up -d
+   cd docker && docker compose up -d
 
    # Install frontend dependencies
    cd frontend
@@ -169,12 +169,14 @@ supabase-project/
 │   ├── types/            # TypeScript type definitions
 │   ├── __tests__/        # Unit tests
 │   └── tests/            # E2E tests
-├── volumes/              # Docker volumes
-│   ├── db/              # PostgreSQL initialization scripts
-│   ├── api/             # Kong configuration
-│   └── functions/       # Edge functions
-├── docker-compose.yml   # Supabase services
-└── .github/             # CI/CD workflows
+├── docker/               # Supabase Docker Compose template
+│   ├── docker-compose.yml   # Supabase services
+│   ├── dev/             # Development overrides
+│   ├── volumes/         # Docker volumes (db, api, functions, etc.)
+│   └── scripts/         # Docker/infra utility scripts
+├── supabase/             # Supabase CLI (migrations, functions)
+├── scripts/              # App-level scripts (deploy.js, switch-env.js)
+└── .github/              # CI/CD workflows
 ```
 
 ## Key Technologies

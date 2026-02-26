@@ -1,6 +1,6 @@
-volumes/db/data
-volumes/storage
-.env
+docker/volumes/db/data
+docker/volumes/storage
+docker/.env
 .env.local
 .env.production
 test.http

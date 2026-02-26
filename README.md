@@ -4,7 +4,7 @@ A modern, privacy-focused note-taking application built with Next.js and Supabas
 
 ## 🚀 Quick Links
 
-- **[Deploy to Production](./DEPLOYMENT.md)** - Deploy with Supabase CLI + Vercel
+- **[Deploy to Production](./docs/deployment.md)** - Deploy with Supabase CLI + Vercel
 - **[Deployment Checklist](./docs/deployment-checklist.md)** - Comprehensive pre-launch checklist
 
 ## ✨ Features
@@ -37,7 +37,7 @@ SimpleLink can be deployed in two ways:
 
 ### For Production Deployment
 
-See [DEPLOYMENT.md](./DEPLOYMENT.md) for complete instructions.
+See [docs/deployment.md](./docs/deployment.md) for complete instructions.
 
 Quick start:
 ```bash
@@ -71,7 +71,7 @@ Visit http://localhost:3000
 
 1. **Start Supabase services**:
 ```bash
-docker compose up
+cd docker && docker compose up
 ```
 
 2. **Configure frontend**:
@@ -92,14 +92,14 @@ Visit http://localhost:3000
 ## 📖 Documentation
 
 ### Deployment
-- [DEPLOYMENT.md](./DEPLOYMENT.md) - Production deployment guide (CLI-based)
+- [docs/deployment.md](./docs/deployment.md) - Production deployment guide (CLI-based)
 - [docs/deployment-checklist.md](./docs/deployment-checklist.md) - Pre-launch checklist
 
 ### Development
 - [docs/local-development.md](./docs/local-development.md) - Local environment setup and usage
 - [CLAUDE.md](./CLAUDE.md) - Architecture and development guide
-- [CHANGELOG.md](./CHANGELOG.md) - Service updates and changes
-- [versions.md](./versions.md) - Docker image version history
+- [docker/CHANGELOG.md](./docker/CHANGELOG.md) - Service updates and changes
+- [docker/versions.md](./docker/versions.md) - Docker image version history
 
 ## 🛠️ Tech Stack
 
@@ -150,19 +150,19 @@ This Docker Compose configuration includes the following services:
 ## Documentation
 
 - **[Documentation](https://supabase.com/docs/guides/self-hosting/docker)** - Setup and configuration guides
-- **[CHANGELOG.md](./CHANGELOG.md)** - Track recent updates and changes to services
-- **[versions.md](./versions.md)** - Complete history of Docker image versions for rollback reference
+- **[docker/CHANGELOG.md](./docker/CHANGELOG.md)** - Track recent updates and changes to services
+- **[docker/versions.md](./docker/versions.md)** - Complete history of Docker image versions for rollback reference
 
 ## Updates
 
 To update your self-hosted Supabase instance:
 
-1. Review [CHANGELOG.md](./CHANGELOG.md) for breaking changes
-2. Check [versions.md](./versions.md) for new image versions
-3. Update `docker-compose.yml` if there are configuration changes
-4. Pull the latest images: `docker compose pull`
-5. Stop services: `docker compose down`
-6. Start services with new configuration: `docker compose up -d`
+1. Review [docker/CHANGELOG.md](./docker/CHANGELOG.md) for breaking changes
+2. Check [docker/versions.md](./docker/versions.md) for new image versions
+3. Update `docker/docker-compose.yml` if there are configuration changes
+4. Pull the latest images: `cd docker && docker compose pull`
+5. Stop services: `cd docker && docker compose down`
+6. Start services with new configuration: `cd docker && docker compose up -d`
 
 **Note:** Consider to always backup your database before updating.
 
@@ -185,7 +185,7 @@ Please note that this project has a [Code of Conduct](./CODE_OF_CONDUCT.md). By 
 ⚠️ **The default configuration is not secure for production use.**
 
 Before deploying to production, you must:
-- Update all default passwords and secrets in the `.env` file
+- Update all default passwords and secrets in the `docker/.env` file
 - Generate new JWT secrets
 - Review and update CORS settings
 - Consider setting up a secure proxy in front of self-hosted Supabase

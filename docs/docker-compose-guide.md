@@ -4,18 +4,22 @@
 
 ## 構成ファイル
 
+Docker Compose 関連ファイルはすべて `docker/` ディレクトリ以下にあります。
+
 | ファイル | 説明 |
 |----------|------|
-| `docker-compose.yml` | ベースとなる全サービス定義 |
-| `dev/docker-compose.dev.yml` | 開発用の追加設定（メールサーバー等） |
-| `docker-compose.s3.yml` | S3ストレージ用のオーバーレイ |
+| `docker/docker-compose.yml` | ベースとなる全サービス定義 |
+| `docker/dev/docker-compose.dev.yml` | 開発用の追加設定（メールサーバー等） |
+| `docker/docker-compose.s3.yml` | S3ストレージ用のオーバーレイ |
 
 ## 起動コマンド
+
+すべての `docker compose` コマンドは `docker/` ディレクトリで実行します。
 
 ### 本番モード（メールサーバーなし）
 
 ```bash
-docker compose up
+cd docker && docker compose up
 ```
 
 - `docker-compose.yml` のみを使用
@@ -25,7 +29,7 @@ docker compose up
 ### 開発モード（推奨）
 
 ```bash
-docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml up
+cd docker && docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml up
 ```
 
 - 両方のファイルをマージして使用
@@ -35,7 +39,7 @@ docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml up
 ### バックグラウンドで起動
 
 ```bash
-docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml up -d
+cd docker && docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml up -d
 ```
 
 ## 停止コマンド
@@ -45,13 +49,13 @@ docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml up -d
 ### 開発モードの停止
 
 ```bash
-docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml down
+cd docker && docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml down
 ```
 
 ### 完全リセット（ボリューム削除含む）
 
 ```bash
-docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml down -v --remove-orphans
+cd docker && docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml down -v --remove-orphans
 ```
 
 ## `-f` フラグの仕組み
@@ -82,7 +86,7 @@ docker-compose.dev.yml (上書き・追加)
 ### 方法1: 環境変数 COMPOSE_FILE を使用
 
 ```bash
-# PowerShell
+# PowerShell (docker/ ディレクトリで実行)
 $env:COMPOSE_FILE="docker-compose.yml;./dev/docker-compose.dev.yml"
 
 # これだけで開発モードとして動作
@@ -96,7 +100,9 @@ PowerShell プロファイル（`$PROFILE`）に追加:
 
 ```powershell
 function supabase-dev {
+    Push-Location docker
     docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml @args
+    Pop-Location
 }
 ```
 
@@ -112,19 +118,19 @@ supabase-dev logs auth
 
 ```bash
 # 全サービスのログ
-docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml logs
+cd docker && docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml logs
 
 # 特定サービスのログ
-docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml logs auth
+cd docker && docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml logs auth
 
 # リアルタイムでログを追跡
-docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml logs -f auth
+cd docker && docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml logs -f auth
 ```
 
 ## サービス状態確認
 
 ```bash
-docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml ps
+cd docker && docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml ps
 ```
 
 ## 開発用ポート一覧
@@ -152,18 +158,18 @@ docker ps -a
 docker rm supabase-mail
 
 # または全体をクリーンアップ
-docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml down --remove-orphans
+cd docker && docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml down --remove-orphans
 ```
 
 ### メールが送信されない
 
 1. 開発モードで起動しているか確認
-2. `.env` の SMTP 設定を確認:
+2. `docker/.env` の SMTP 設定を確認:
    ```
    SMTP_HOST=supabase-mail
    SMTP_PORT=2500
    ```
 3. auth サービスのログを確認:
    ```bash
-   docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml logs auth
+   cd docker && docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml logs auth
    ```

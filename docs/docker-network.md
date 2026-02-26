@@ -17,7 +17,7 @@
   # Dockerを起動してください（Docker Desktopなど）
 
   # Supabaseサービスを起動
-  cd C:\Users\thdyk\Documents\web\supabase-project
+  cd C:\Users\thdyk\Documents\web\supabase-project\docker
   docker compose up
 
   ステップ2: サービスの起動確認
@@ -117,7 +117,7 @@
 
   1. Dockerが起動していない → Docker Desktopを起動
   2. ポートが使用中 → 他のアプリケーションを停止するか、.envでポート変更
-  3. CORS エラー → volumes/api/kong.yml で CORS 設定を確認
+  3. CORS エラー → docker/volumes/api/kong.yml で CORS 設定を確認
   4. 接続拒否 → docker compose logs kong でログ確認
 
   接続確認を試してみて、何かエラーが出たら教えてください。

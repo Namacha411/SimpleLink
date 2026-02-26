@@ -6,7 +6,7 @@ Use this checklist to ensure a smooth deployment to production.
 
 ### Development Environment
 
-- [ ] Self-hosted Supabase is running (`docker compose up`)
+- [ ] Self-hosted Supabase is running (`cd docker && docker compose up`)
 - [ ] Frontend is running (`npm run dev` in frontend/)
 - [ ] All tests pass (`npm test` in frontend/)
 - [ ] No ESLint errors (`npm run lint` in frontend/)
@@ -336,5 +336,5 @@ Deployment is successful when:
 **Congratulations on deploying SimpleLink to production!** 🎉
 
 For ongoing support and documentation, see:
-- [DEPLOYMENT.md](../DEPLOYMENT.md) - Deployment guide
+- [deployment.md](./deployment.md) - Deployment guide
 - [README.md](../README.md) - General documentation

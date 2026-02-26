@@ -788,8 +788,9 @@ simple-link/
 │   │   └── 001_initial_schema.sql
 │   ├── seed.sql
 │   └── config.toml
-├── docker-compose.yml
-├── .env.example
+├── docker/               # Supabase Docker Compose
+│   ├── docker-compose.yml
+│   └── .env.example
 └── README.md
 ```
 

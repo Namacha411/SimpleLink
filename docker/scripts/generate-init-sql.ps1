@@ -2,7 +2,7 @@
 $ErrorActionPreference = 'Stop'
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$MigrationsDir = Join-Path $ScriptDir '..\supabase\migrations'
+$MigrationsDir = Join-Path $ScriptDir '..\..\supabase\migrations'
 $Output = Join-Path $ScriptDir '..\volumes\db\init\data.sql'
 
 $MigrationsDir = Resolve-Path $MigrationsDir

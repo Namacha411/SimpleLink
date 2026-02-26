@@ -19,7 +19,7 @@ These scripts can be directly executed in Supabase Dashboard → SQL Editor.
 
 Created comprehensive deployment documentation:
 
-- **`DEPLOYMENT.md`**: Main deployment guide with architecture overview
+- **`docs/deployment.md`**: Main deployment guide with architecture overview
 - **`docs/supabase-cloud-migration.md`**: Detailed step-by-step migration instructions
 - **`docs/quick-deploy.md`**: Quick reference for fast deployment (30 mins)
 - **`docs/deployment-checklist.md`**: Comprehensive pre-launch checklist
@@ -149,7 +149,7 @@ docs/
   quick-deploy.md                  - Quick reference guide
   supabase-cloud-migration.md      - Detailed migration guide
 
-DEPLOYMENT.md                      - Main deployment documentation
+docs/deployment.md                 - Main deployment documentation
 .env.production.example            - Production environment template
 .env.local.example                 - Local development template
 vercel.json                        - Vercel deployment config
@@ -167,7 +167,7 @@ README.md                          - Updated with deployment links
 To deploy SimpleLink to production:
 
 1. **Read the documentation**:
-   - Start with [DEPLOYMENT.md](../DEPLOYMENT.md) for overview
+   - Start with [docs/deployment.md](./deployment.md) for overview
    - Use [docs/quick-deploy.md](./quick-deploy.md) for fast deployment
    - Reference [docs/deployment-checklist.md](./deployment-checklist.md) to ensure nothing is missed
 
@@ -206,7 +206,7 @@ Most beta applications stay within free tier limits.
 
 - **Supabase Docs**: https://supabase.com/docs
 - **Vercel Docs**: https://vercel.com/docs
-- **Deployment Guide**: [DEPLOYMENT.md](../DEPLOYMENT.md)
+- **Deployment Guide**: [docs/deployment.md](./deployment.md)
 - **GitHub Issues**: For bug reports and questions
 
 ## Conclusion

@@ -68,7 +68,7 @@ supabase db push
 
 # Reset local database and re-apply all migrations
 supabase db reset
-# Or use: ./scripts/reset-local.sh
+# Or use: ./docker/scripts/reset-local.sh
 ```
 
 ## Local Development
@@ -327,7 +327,7 @@ supabase db pull
 
 1. **Vercel**: Click "Rollback" in Deployments tab
 2. **Database**: Supabase supports point-in-time recovery on Pro tier
-3. **Local**: `./scripts/reset-local.sh` re-applies all migrations cleanly
+3. **Local**: `./docker/scripts/reset-local.sh` re-applies all migrations cleanly
 
 ## Support
 

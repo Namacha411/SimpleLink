@@ -34,17 +34,17 @@ Supabaseは複数のサービス（データベース、認証、ストレージ
 
 ## Supabaseの起動と停止
 
+Docker Compose ファイルはすべて `docker/` ディレクトリにあります。コマンドはそこから実行します。
+
 ### 初回セットアップ
 
-プロジェクトのルートディレクトリで以下を実行：
-
 ```bash
-# .envファイルがすでに存在することを確認
-# （存在しない場合は .env.example をコピー）
-ls .env
+# docker/.envファイルがすでに存在することを確認
+# （存在しない場合は docker/.env.example をコピー）
+ls docker/.env
 
 # Supabaseを開発モードで起動
-docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml up -d
+cd docker && docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml up -d
 ```
 
 `-d` オプションは「デタッチドモード」で、バックグラウンドで起動します。
@@ -52,7 +52,7 @@ docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml up -d
 ### 起動状態の確認
 
 ```bash
-docker compose ps
+cd docker && docker compose ps
 ```
 
 すべてのサービスが `healthy` または `Up` の状態になっていればOKです。
@@ -61,33 +61,33 @@ docker compose ps
 
 ```bash
 # すべてのサービスのログを表示
-docker compose logs
+cd docker && docker compose logs
 
 # 特定のサービスのログを表示（例：データベース）
-docker compose logs supabase-db
+cd docker && docker compose logs supabase-db
 
 # リアルタイムでログを追跡
-docker compose logs -f
+cd docker && docker compose logs -f
 ```
 
 ### Supabaseの停止
 
 ```bash
 # すべてのサービスを停止（データは保持される）
-docker compose down
+cd docker && docker compose down
 ```
 
 ### 完全リセット（データも削除）
 
 ```bash
 # すべてのコンテナ、ボリューム（データ）を削除
-docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml down -v --remove-orphans
+cd docker && docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml down -v --remove-orphans
 
 # または、用意されているスクリプトを使用
-./reset.sh
+cd docker && ./reset.sh
 
 # 確認なしで実行
-./reset.sh -y
+cd docker && ./reset.sh -y
 ```
 
 ### データベーススキーマの再適用
@@ -96,10 +96,10 @@ docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml down -v --r
 
 ```bash
 # データベースが起動していることを確認
-docker compose ps | grep supabase-db
+cd docker && docker compose ps | grep supabase-db
 
 # スキーマを適用
-docker exec -i supabase-db psql -U postgres -d postgres < volumes/db/init/data.sql
+docker exec -i supabase-db psql -U postgres -d postgres < docker/volumes/db/init/data.sql
 ```
 
 ## フロントエンドの起動
@@ -139,7 +139,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 
 ```bash
 # 起動中のコンテナ一覧
-docker compose ps
+cd docker && docker compose ps
 
 # コンテナに入る（例：データベース）
 docker exec -it supabase-db bash
@@ -148,11 +148,11 @@ docker exec -it supabase-db bash
 docker exec -it supabase-db psql -U postgres -d postgres
 
 # サービスの再起動
-docker compose restart supabase-db
+cd docker && docker compose restart supabase-db
 
 # イメージの更新
-docker compose pull
-docker compose down && docker compose up -d
+cd docker && docker compose pull
+cd docker && docker compose down && docker compose up -d
 
 # 使っていないイメージやボリュームの削除（ディスク容量節約）
 docker system prune -a
@@ -207,7 +207,7 @@ cd frontend && npm run lint
 # 使用中のポートを確認（Windows）
 netstat -ano | findstr :8000
 
-# プロセスを停止するか、docker-compose.ymlでポートを変更
+# プロセスを停止するか、docker/docker-compose.ymlでポートを変更
 ```
 
 ### コンテナが起動しない
@@ -217,11 +217,11 @@ netstat -ano | findstr :8000
 **解決方法**:
 ```bash
 # ログを確認
-docker compose logs サービス名
+cd docker && docker compose logs サービス名
 
 # 完全リセットを試す
-docker compose down -v
-docker compose up -d
+cd docker && docker compose down -v
+cd docker && docker compose up -d
 ```
 
 ### データベース接続エラー
@@ -231,7 +231,7 @@ docker compose up -d
 **解決方法**:
 ```bash
 # Supabaseが起動しているか確認
-docker compose ps
+cd docker && docker compose ps
 
 # 環境変数を確認
 cat frontend/.env.local
@@ -271,10 +271,10 @@ npm run dev
 
 ```bash
 # 1. Supabaseを起動
-docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml up -d
+cd docker && docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml up -d
 
 # 2. 起動確認
-docker compose ps
+cd docker && docker compose ps
 
 # 3. フロントエンドを起動
 cd frontend
@@ -287,7 +287,7 @@ npm run dev
 # フロントエンド: Ctrl+C で停止
 
 # Supabaseを停止（データは保持）
-docker compose down
+cd docker && docker compose down
 
 # または、起動したままにしておいてもOK
 ```
@@ -295,14 +295,18 @@ docker compose down
 ### データベーススキーマを変更した場合
 
 ```bash
-# 1. volumes/db/init/data.sql を編集
+# 1. supabase/migrations/ に新しいマイグレーションファイルを作成
+supabase migration new <description>
 
-# 2. データベースを再作成
-docker compose down -v
-docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml up -d
+# 2. SQLを編集してローカルに適用
+supabase db reset
 
-# または、スキーマだけ再適用
-docker exec -i supabase-db psql -U postgres -d postgres < volumes/db/init/data.sql
+# 3. Docker Compose用のinit SQLを再生成
+./docker/scripts/generate-init-sql.sh
+
+# 4. Docker Composeデータベースを再作成
+cd docker && docker compose down -v
+cd docker && docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml up -d
 ```
 
 ## ユーティリティスクリプト
@@ -342,17 +346,11 @@ supabase link --project-ref <project-ref>
 # SUPABASE_DB_PASSWORD
 ```
 
-実行内容：
-
-1. `supabase db push` — マイグレーションを本番 DB に適用
-2. `supabase functions deploy hello` — hello 関数をデプロイ
-3. `supabase functions deploy delete-user` — delete-user 関数をデプロイ
-
 > **CI/CD**: `main` ブランチへの push 時に GitHub Actions が自動で `node scripts/deploy.js` を実行します（`.github/workflows/deploy.yml`）。手動実行は通常不要です。
 
 ## 次のステップ
 
-- [Supabase Studio](http://localhost:8000) でデータベースを確認（Basic認証: supabase / パスワードは.envで設定）
+- [Supabase Studio](http://localhost:8000) でデータベースを確認（Basic認証: supabase / パスワードは docker/.env で設定）
 - [spec.md](./spec.md) でプロジェクトの仕様を確認
 - ノートCRUD機能の実装を進める
 

@@ -6,48 +6,50 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This is a self-hosted Supabase Docker Compose setup that provides a complete stack with all Supabase services. It runs 13 different services including Studio (dashboard), Kong (API gateway), Auth (GoTrue), PostgREST, Realtime, Storage, PostgreSQL, Edge Runtime (Deno), and more.
 
+The Supabase Docker Compose template files live under `docker/`. Run all `docker compose` commands from that directory.
+
 ## Essential Commands
 
 ### Starting and Stopping Services
 
 ```bash
 # Start all services
-docker compose up
+cd docker && docker compose up
 
 # Start with development helpers (includes mail server and Studio dev mode)
-docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml up
+cd docker && docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml up
 
 # Stop services
-docker compose down
+cd docker && docker compose down
 
 # Destroy all containers and volumes
-docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml down -v --remove-orphans
+cd docker && docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml down -v --remove-orphans
 
 # Full reset (containers, volumes, and .env)
-./reset.sh
+cd docker && ./reset.sh
 
 # Full reset without confirmation prompts
-./reset.sh -y
+cd docker && ./reset.sh -y
 ```
 
 ### Updates
 
 ```bash
 # Pull latest images
-docker compose pull
+cd docker && docker compose pull
 
 # After pulling, recreate containers
-docker compose down && docker compose up -d
+cd docker && docker compose down && docker compose up -d
 ```
 
 ### Utility Scripts
 
 ```bash
 # Generate new JWT secrets, keys, and passwords
-./utils/generate-keys.sh
+./docker/scripts/generate-keys.sh
 
 # Update database passwords
-./utils/db-passwd.sh
+./docker/scripts/db-passwd.sh
 ```
 
 ### Supabase CLI Commands
@@ -56,7 +58,7 @@ docker compose down && docker compose up -d
 # Local development with Supabase CLI
 supabase start          # Start local Supabase stack
 supabase stop           # Stop local Supabase stack
-supabase db reset       # Drop and re-apply all migrations (also: ./scripts/reset-local.sh)
+supabase db reset       # Drop and re-apply all migrations (also: ./docker/scripts/reset-local.sh)
 supabase db diff        # Show schema diff between local and remote
 supabase migration list # List migrations and their status
 
@@ -66,10 +68,10 @@ supabase db push        # Apply pending migrations to production
 supabase functions deploy hello            # Deploy Edge Functions
 
 # Or use the deploy script:
-./scripts/deploy.sh
+node scripts/deploy.js
 
-# Regenerate volumes/db/init/data.sql from migrations (for Docker Compose sync)
-./scripts/generate-init-sql.sh
+# Regenerate docker/volumes/db/init/data.sql from migrations (for Docker Compose sync)
+./docker/scripts/generate-init-sql.sh
 ```
 
 ## Architecture
@@ -77,7 +79,7 @@ supabase functions deploy hello            # Deploy Edge Functions
 ### Service Communication Flow
 
 1. **Kong (port 8000/8443)** - API Gateway that routes all external requests to internal services
-   - Configured via `volumes/api/kong.yml` with JWT-based authentication
+   - Configured via `docker/volumes/api/kong.yml` with JWT-based authentication
    - Routes are defined with ACLs for `anon` and `service_role` users
    - Environment variables are interpolated at startup via bash entrypoint
 
@@ -102,13 +104,13 @@ supabase functions deploy hello            # Deploy Edge Functions
    - Container name includes tenant id: `realtime-dev.supabase-realtime`
 
 6. **Storage** - RESTful API for file management
-   - Local storage in `volumes/storage/` by default
-   - S3 support available via `docker-compose.s3.yml` overlay
+   - Local storage in `docker/volumes/storage/` by default
+   - S3 support available via `docker/docker-compose.s3.yml` overlay
    - Permissions managed through PostgreSQL
 
 7. **Edge Runtime (functions)** - Deno-based serverless functions
-   - Main router: `volumes/functions/main/index.ts`
-   - Functions deployed in `volumes/functions/<function-name>/`
+   - Main router: `docker/volumes/functions/main/index.ts`
+   - Functions deployed in `docker/volumes/functions/<function-name>/`
    - JWT verification controlled by `FUNCTIONS_VERIFY_JWT`
 
 8. **Supavisor** - PostgreSQL connection pooler
@@ -117,7 +119,7 @@ supabase functions deploy hello            # Deploy Edge Functions
 
 ### PostgreSQL Setup
 
-Database initialization happens through SQL scripts in `volumes/db/`:
+Database initialization happens through SQL scripts in `docker/volumes/db/`:
 - `roles.sql` - Creates service roles with passwords from `$POSTGRES_PASSWORD`
 - `jwt.sql` - JWT token configuration
 - `webhooks.sql` - Webhook support
@@ -129,15 +131,15 @@ Database initialization happens through SQL scripts in `volumes/db/`:
 
 ### Configuration Management
 
-All configuration is centralized in `.env`:
-- Copy `.env.example` to `.env` before first run
-- **Production**: Must regenerate all secrets using `./utils/generate-keys.sh`
+All configuration is centralized in `docker/.env`:
+- Copy `docker/.env.example` to `docker/.env` before first run
+- **Production**: Must regenerate all secrets using `./docker/scripts/generate-keys.sh`
 - JWT tokens (ANON_KEY, SERVICE_ROLE_KEY) must match JWT_SECRET
 - Kong interpolates environment variables at runtime from the .env file
 
 ### Development vs Production
 
-**Development mode** (`docker-compose.dev.yml`):
+**Development mode** (`docker/dev/docker-compose.dev.yml`):
 - Includes Inbucket mail server (web UI on port 9000, SMTP on port 2500)
 - Fresh database on each start (no persistent volumes)
 - Studio development build with file watching
@@ -146,9 +148,9 @@ All configuration is centralized in `.env`:
 **Production considerations**:
 - Change all default passwords and secrets
 - Review Kong CORS settings
-- Set up proper backup procedures for `volumes/db/data/`
+- Set up proper backup procedures for `docker/volumes/db/data/`
 - Use TLS/SSL with proper certificates
-- Consider using S3 for storage (`docker-compose.s3.yml`)
+- Consider using S3 for storage (`docker/docker-compose.s3.yml`)
 
 ### Database Schema (Single Source of Truth)
 
@@ -161,9 +163,9 @@ All configuration is centralized in `.env`:
 - `20260225000005_create_get_referencing_notes.sql` - `get_quoting_notes()` / `get_reply_notes()` RPC
 - `20260226000001_fix_advisor_warnings.sql` - Supabase Advisor指摘修正（search_path固定、RLS最適化、未使用インデックス削除、pg_trgmスキーマ移動）
 
-**Docker Compose同期**: `./scripts/generate-init-sql.sh` を実行すると、マイグレーションを結合して `volumes/db/init/data.sql` を生成します。マイグレーション追加時は必ず実行してください。
+**Docker Compose同期**: `./docker/scripts/generate-init-sql.sh` を実行すると、マイグレーションを結合して `docker/volumes/db/init/data.sql` を生成します。マイグレーション追加時は必ず実行してください。
 
-**Storage初期化**: マイグレーション002でバケットとポリシーが定義されています。Docker Compose dev環境では`docker compose up`時に`data.sql`経由で自動適用されます。
+**Storage初期化**: マイグレーション002でバケットとポリシーが定義されています。Docker Compose dev環境では`cd docker && docker compose up`時に`data.sql`経由で自動適用されます。
 
 ### Ports
 
@@ -179,26 +181,26 @@ Key exposed ports:
 ### Analytics Stack
 
 Logs and analytics use Vector → Logflare pipeline:
-- Vector configuration: `volumes/logs/vector.yml`
+- Vector configuration: `docker/volumes/logs/vector.yml`
 - Logflare provides the analytics backend
 - Can be switched to BigQuery by setting `NEXT_ANALYTICS_BACKEND_PROVIDER=bigquery`
 
 ## Important Files
 
-- `docker-compose.yml` - Main service definitions
-- `docker-compose.s3.yml` - S3 storage overlay
-- `docker-compose.dev.yml` - Development overrides
-- `.env` - All configuration variables
-- `CHANGELOG.md` - Service updates and breaking changes
-- `versions.md` - Complete image version history for rollbacks
-- `volumes/api/kong.yml` - API gateway routing and ACLs
-- `volumes/functions/main/index.ts` - Edge functions router (self-hosted only)
-- `volumes/db/init/data.sql` - Combined init SQL for Docker Compose (generated from migrations)
+- `docker/docker-compose.yml` - Main service definitions
+- `docker/docker-compose.s3.yml` - S3 storage overlay
+- `docker/dev/docker-compose.dev.yml` - Development overrides
+- `docker/.env` - All configuration variables
+- `docker/CHANGELOG.md` - Service updates and breaking changes
+- `docker/versions.md` - Complete image version history for rollbacks
+- `docker/volumes/api/kong.yml` - API gateway routing and ACLs
+- `docker/volumes/functions/main/index.ts` - Edge functions router (self-hosted only)
+- `docker/volumes/db/init/data.sql` - Combined init SQL for Docker Compose (generated from migrations)
 - `supabase/config.toml` - Supabase CLI configuration
 - `supabase/migrations/` - Migration files (Single Source of Truth for schema)
 - `supabase/functions/` - Edge Functions for Supabase Cloud deployment
-- `scripts/generate-init-sql.sh` - Regenerates volumes/db/init/data.sql from migrations
-- `scripts/deploy.sh` - Production deploy script
+- `docker/scripts/generate-init-sql.sh` - Regenerates docker/volumes/db/init/data.sql from migrations
+- `scripts/deploy.js` - Production deploy script
 - `.github/workflows/ci.yml` - PR migration integrity check
 - `.github/workflows/deploy.yml` - Auto-deploy on main push
 
@@ -249,11 +251,11 @@ curl "$SUPABASE_URL/functions/v1/api/tags" -H "Authorization: Bearer $TOKEN"
 ### Files
 
 - `supabase/functions/api/index.ts` — Supabase Cloud deployment
-- `volumes/functions/api/index.ts` — Docker Compose self-hosted copy (identical)
+- `docker/volumes/functions/api/index.ts` — Docker Compose self-hosted copy (identical)
 
 ## Common Issues
 
-- Always check `CHANGELOG.md` before updating for breaking changes
+- Always check `docker/CHANGELOG.md` before updating for breaking changes
 - Container name for realtime includes tenant: `realtime-dev.supabase-realtime`
 - Kong configuration uses bash variable interpolation, not direct env var substitution
 - Database condition checks are enabled by default; disable for external PostgreSQL

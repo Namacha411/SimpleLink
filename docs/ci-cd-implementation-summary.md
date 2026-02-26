@@ -21,12 +21,12 @@ Successfully implemented comprehensive CI/CD automation and testing infrastructu
 #### `.github/workflows/e2e.yml`
 - Runs E2E tests with full Docker Compose stack
 - Workflow:
-  1. Copy `.env.example` to `.env`
-  2. Start Supabase services with `docker compose up -d`
+  1. Copy `docker/.env.example` to `docker/.env`
+  2. Start Supabase services with `cd docker && docker compose up -d`
   3. Wait for Kong health check
   4. Run Playwright E2E tests
   5. Upload test reports as artifacts
-  6. Clean up with `docker compose down -v`
+  6. Clean up with `cd docker && docker compose down -v`
 
 #### `.github/workflows/security.yml`
 - Runs weekly (Monday 00:00 UTC) + on every PR
