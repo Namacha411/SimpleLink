@@ -1,21 +1,10 @@
-// Follow this setup guide to integrate the Deno language server with your editor:
-// https://deno.land/manual/getting_started/setup_your_environment
-// This enables autocomplete, go to definition, etc.
+Deno.serve(async (req: Request) => {
+  const { name } = await req.json()
+  const data = {
+    message: `Hello ${name}!`,
+  }
 
-import { serve } from "https://deno.land/std@0.177.1/http/server.ts"
-
-/**
- * Simple Edge Function that returns a greeting message.
- *
- * Used as a test function to verify the Edge Functions infrastructure is working.
- */
-serve(async () => {
-  return new Response(
-    `"Hello from Edge Functions!"`,
-    { headers: { "Content-Type": "application/json" } },
-  )
+  return new Response(JSON.stringify(data), {
+    headers: { 'Content-Type': 'application/json' },
+  })
 })
-
-// To invoke:
-// curl 'http://localhost:<KONG_HTTP_PORT>/functions/v1/hello' \
-//   --header 'Authorization: Bearer <anon/service_role API key>'

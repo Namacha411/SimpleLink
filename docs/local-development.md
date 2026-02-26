@@ -1,47 +1,47 @@
-# ローカル開発環境ガイド
+# Local Development Guide
 
-## 環境の全体像
+## Environment Overview
 
-このプロジェクトには3つの環境がある。
+This project has two environments:
 
 ```
 ┌─────────────────────────────────────────────────────────┐
-│  ローカル環境（supabase start）                          │
-│  PostgreSQL + Auth + Storage が全部ローカルで動く        │
-│  本番DBへの影響: ゼロ                                    │
+│  Local environment (supabase start)                      │
+│  PostgreSQL + Auth + Storage all running locally         │
+│  Impact on production DB: zero                           │
 └─────────────────────────────────────────────────────────┘
-          ↕ supabase db push / db pull でスキーマを同期
+          ↕ sync schema via supabase db push / db pull
 ┌─────────────────────────────────────────────────────────┐
-│  本番環境（Supabase Cloud + Vercel）                     │
-│  実ユーザーが使う環境                                    │
+│  Production environment (Supabase Cloud + Vercel)        │
+│  The environment that real users interact with           │
 └─────────────────────────────────────────────────────────┘
 ```
 
-| | ローカル | 本番 |
+| | Local | Production |
 |---|---|---|
-| Supabase URL | `http://127.0.0.1:54321` | `https://eobfagbqscdzqpbxmfty.supabase.co` |
+| Supabase URL | `http://127.0.0.1:54321` | `https://<your-project-ref>.supabase.co` |
 | Studio | `http://127.0.0.1:54323` | Supabase Dashboard |
-| メール確認 | Inbucket `http://127.0.0.1:54324` | 実メール送信 |
-| DBの変更 | `supabase db reset` で即反映 | `supabase db push` で適用 |
-| データ | 開発用の仮データのみ | 実ユーザーのデータ |
+| Email confirmation | Inbucket `http://127.0.0.1:54324` | Real email delivery |
+| DB changes | Applied instantly via `supabase db reset` | Applied via `supabase db push` |
+| Data | Dev dummy data only | Real user data |
 
 ---
 
-## ローカル環境のセットアップ
+## Local Environment Setup
 
-### 前提条件
+### Prerequisites
 
-- [Supabase CLI](https://supabase.com/docs/guides/cli/getting-started) がインストール済み
-- Docker Desktop が起動済み
+- [Supabase CLI](https://supabase.com/docs/guides/cli/getting-started) installed
+- Docker Desktop running
 
-### 初回セットアップ
+### Initial Setup
 
 ```bash
-# 1. ローカルスタック起動（初回はDockerイメージのDLがあるため数分かかる）
+# 1. Start the local stack (first run downloads Docker images — takes a few minutes)
 supabase start
 ```
 
-起動後に以下が表示される（値は起動のたびに同じ）:
+After startup, the following connection info is displayed (values are the same on every start):
 
 ```
 API URL: http://127.0.0.1:54321
@@ -52,137 +52,137 @@ Anon Key: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 ```
 
 ```bash
-# 2. マイグレーションを適用してDBスキーマを構築
+# 2. Apply migrations to build the DB schema
 supabase db reset
 
-# 3. フロントエンドの環境変数をローカル用に設定
+# 3. Set up frontend environment variables for local use
 cd frontend
 cp ../.env.local.example .env.local
-# .env.local を編集（次のセクション参照）
+# Edit .env.local (see next section)
 
-# 4. フロントエンド起動
+# 4. Start the frontend
 npm install
 npm run dev
 # → http://localhost:3000
 ```
 
-### frontend/.env.local の設定
+### frontend/.env.local Configuration
 
-**ローカル環境用:**
+**For local environment:**
 
 ```env
 NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
 NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 ```
 
-**本番環境用（確認作業時のみ）:**
+**For production (temporary verification only):**
 
 ```env
-NEXT_PUBLIC_SUPABASE_URL=https://eobfagbqscdzqpbxmfty.supabase.co
+NEXT_PUBLIC_SUPABASE_URL=https://<your-project-ref>.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 ```
 
-本番のAnon Keyは Supabase Dashboard → Settings → API → `anon public` から取得。
+Get the production Anon Key from Supabase Dashboard → Settings → API → `anon public`.
 
-> **注意:** `.env.local` は `.gitignore` に含まれており、コミットされない。
-> 本番の値をローカルで使うのは動作確認の一時的な用途に限定すること。
+> **Note:** `.env.local` is listed in `.gitignore` and will never be committed.
+> Only use production values locally for temporary verification — always revert afterward.
 
 ---
 
-## 日常の開発フロー
+## Daily Development Workflow
 
-### 開発開始時
+### Starting development
 
 ```bash
-supabase start    # ローカルスタック起動（2回目以降は速い）
+supabase start    # Start local stack (fast after the first run)
 cd frontend && npm run dev
 ```
 
-### スキーマを変更したいとき
+### Modifying the schema
 
 ```bash
-# 1. 新しいマイグレーションファイルを作成
-supabase migration new <変更内容の名前>
-# → supabase/migrations/<timestamp>_<名前>.sql が作られる
+# 1. Create a new migration file
+supabase migration new <description-of-change>
+# → creates supabase/migrations/<timestamp>_<description>.sql
 
-# 2. SQLを書く（エディタで編集）
+# 2. Write the SQL (edit the file in your editor)
 
-# 3. ローカルに適用して動作確認
+# 3. Apply locally and verify
 supabase db reset
 
-# 4. 問題なければ本番に適用
+# 4. If everything looks good, push to production
 supabase db push
 
-# 5. Docker Compose用のinit SQLを再生成
+# 5. Regenerate the Docker Compose init SQL
 ./scripts/generate-init-sql.sh
 ```
 
-### 開発終了時
+### Ending a development session
 
 ```bash
-supabase stop              # データを保持して停止
-supabase stop --no-backup  # データも消して停止（次回 db reset で再構築）
+supabase stop              # Stop while preserving data
+supabase stop --no-backup  # Stop and discard data (rebuild with db reset next time)
 ```
 
-### 本番の状態を手元で確認したいとき
+### Verifying production state locally
 
-`frontend/.env.local` を本番の値に書き換えて `npm run dev` を実行。
-確認後は必ずローカルの値に戻す。
+Edit `frontend/.env.local` with the production values and run `npm run dev`.
+Always revert to local values after you are done.
 
 ---
 
-## Docker Compose との比較
+## Comparison: Docker Compose vs Supabase CLI
 
-以前は `docker compose up` でセルフホスト Supabase を起動していた。
-`supabase start` はその後継にあたり、以下の点が異なる:
+Previously, `docker compose up` was used to run a self-hosted Supabase stack.
+`supabase start` is its successor. Key differences:
 
-| | `docker compose up`（旧） | `supabase start`（現在） |
+| | `docker compose up` (legacy) | `supabase start` (current) |
 |---|---|---|
-| 設定ファイル | `.env` + `docker-compose.yml` | `supabase/config.toml` |
-| スキーマ管理 | `volumes/db/init/data.sql` を手動更新 | `supabase/migrations/` が単一ソース |
+| Config file | `.env` + `docker-compose.yml` | `supabase/config.toml` |
+| Schema management | Manual updates to `volumes/db/init/data.sql` | `supabase/migrations/` as single source of truth |
 | Studio URL | `http://localhost:3000` | `http://127.0.0.1:54323` |
 | API URL | `http://localhost:8000` | `http://127.0.0.1:54321` |
-| DB reset | コンテナ削除 + 再起動 | `supabase db reset` |
-| 本番デプロイ | 手動でSQLをコピペ | `supabase db push` |
+| DB reset | Delete containers + restart | `supabase db reset` |
+| Production deploy | Manually copy-paste SQL | `supabase db push` |
 
-Docker Compose 環境は引き続き `volumes/db/init/data.sql` を使って動作する
-（`./scripts/generate-init-sql.sh` でマイグレーションから自動生成）。
+The Docker Compose environment still works using `volumes/db/init/data.sql`
+(auto-generated from migrations via `./scripts/generate-init-sql.sh`).
 
 ---
 
-## トラブルシューティング
+## Troubleshooting
 
-### `supabase start` が失敗する
+### `supabase start` fails
 
-Docker Desktop が起動していることを確認:
+Make sure Docker Desktop is running:
 
 ```bash
-docker info  # エラーが出なければOK
+docker info  # No errors = OK
 supabase start
 ```
 
-### ローカルでサインアップしたのにログインできない
+### Signed up locally but cannot log in
 
-ローカル環境ではメール確認が必要な場合がある。
-Inbucket（`http://127.0.0.1:54324`）で確認メールを受信してリンクをクリック。
+Local environment may require email confirmation.
+Check Inbucket (`http://127.0.0.1:54324`) for the confirmation email and click the link.
 
-または `supabase/config.toml` でメール確認を無効化:
+Alternatively, disable email confirmation in `supabase/config.toml`:
 
 ```toml
 [auth.email]
 enable_confirmations = false
 ```
 
-変更後に `supabase stop && supabase start` で再起動。
+Restart with `supabase stop && supabase start` after the change.
 
-### ローカルのDBをまっさらにしたい
+### Want to wipe the local DB
 
 ```bash
-supabase db reset  # 全マイグレーションを再適用してDBを再構築
+supabase db reset  # Re-applies all migrations and rebuilds the DB from scratch
 ```
 
-### 本番とローカルでスキーマの差分を確認したい
+### Check schema diff between local and production
 
 ```bash
-supabase db diff --linked  # ローカルと本番の差分を表示
+supabase db diff --linked  # Show diff between local and production
 ```

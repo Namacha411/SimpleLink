@@ -70,7 +70,6 @@ AS $$
 DECLARE
   v_keyword TEXT;
   v_tag TEXT;
-  v_base_query TEXT;
   v_keyword_conditions TEXT[] := ARRAY[]::TEXT[];
   v_tag_conditions TEXT[] := ARRAY[]::TEXT[];
   v_date_conditions TEXT[] := ARRAY[]::TEXT[];

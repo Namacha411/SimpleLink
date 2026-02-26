@@ -148,7 +148,6 @@ This provides good XSS protection, but:
 We use the following automated security tools:
 
 - **npm audit**: Scans for vulnerable dependencies (runs in CI)
-- **CodeQL**: Static analysis for security vulnerabilities (runs weekly)
 - **Dependabot**: Automated dependency updates with security patches
 
 ## Disclosure Policy

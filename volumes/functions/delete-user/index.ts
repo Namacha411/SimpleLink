@@ -51,6 +51,10 @@ Deno.serve(async (req: Request) => {
     .eq('user_id', user.id)
   if (notesError) {
     console.error('Failed to delete notes:', notesError)
+    return new Response(JSON.stringify({ error: 'Failed to delete user data' }), {
+      status: 500,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
   }
 
   // Delete storage objects

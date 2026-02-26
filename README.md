@@ -96,7 +96,7 @@ Visit http://localhost:3000
 - [docs/deployment-checklist.md](./docs/deployment-checklist.md) - Pre-launch checklist
 
 ### Development
-- [docs/local-development.md](./docs/local-development.md) - ローカル環境セットアップと本番との使い分け
+- [docs/local-development.md](./docs/local-development.md) - Local environment setup and usage
 - [CLAUDE.md](./CLAUDE.md) - Architecture and development guide
 - [CHANGELOG.md](./CHANGELOG.md) - Service updates and changes
 - [versions.md](./versions.md) - Docker image version history
@@ -166,21 +166,17 @@ To update your self-hosted Supabase instance:
 
 **Note:** Consider to always backup your database before updating.
 
+## Contributing
+
+Contributions are welcome! Please read [CONTRIBUTING.md](./CONTRIBUTING.md) for guidelines on how to get started, submit pull requests, and report issues.
+
+Please note that this project has a [Code of Conduct](./CODE_OF_CONDUCT.md). By participating, you are expected to uphold it.
+
 ## Community & Support
 
-For troubleshooting common issues, see:
-- [GitHub Discussions](https://github.com/orgs/supabase/discussions?discussions_q=is%3Aopen+label%3Aself-hosted) - Questions, feature requests, and workarounds
-- [GitHub Issues](https://github.com/supabase/supabase/issues?q=is%3Aissue%20state%3Aopen%20label%3Aself-hosted) - Known issues
-- [Documentation](https://supabase.com/docs/guides/self-hosting) - Setup and configuration guides
-
-Self-hosted Supabase is community-supported. Get help and connect with other users:
-
-- [Discord](https://discord.supabase.com) - Real-time chat and community support
-- [Reddit](https://www.reddit.com/r/Supabase/) - Official Supabase subreddit
-
-Share your self-hosting experience:
-
-- [GitHub Discussions](https://github.com/orgs/supabase/discussions/39820) - "Self-hosting: What's working (and what's not)?"
+- [GitHub Issues](https://github.com/Namacha411/SimpleLink/issues) - Bug reports and feature requests
+- [GitHub Discussions](https://github.com/Namacha411/SimpleLink/discussions) - Questions and general discussion
+- [CONTRIBUTING.md](./CONTRIBUTING.md) - How to contribute
 
 ## Important Notes
 
@@ -200,4 +196,4 @@ See the [security section](https://supabase.com/docs/guides/self-hosting/docker#
 
 ## License
 
-This repository is licensed under the Apache 2.0 License. See the main [Supabase repository](https://github.com/supabase/supabase) for details.
+This project is licensed under the MIT License. See [LICENSE](./LICENSE) for details.
