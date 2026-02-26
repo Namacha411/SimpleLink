@@ -39,9 +39,8 @@ Use this checklist to ensure a smooth deployment to production.
 
 ### Database Migration
 
-- [ ] Opened SQL Editor in Supabase Dashboard
-- [ ] Copied contents of `migration/01-schema.sql`
-- [ ] Ran schema migration (no errors)
+- [ ] Ran `supabase db push` to apply all migrations in `supabase/migrations/`
+- [ ] Verified migrations applied (no errors)
 - [ ] Verified `notes` table exists in Table Editor
 - [ ] Verified `title_extracted` column exists
 - [ ] Verified indexes created (Database → Indexes)
@@ -338,5 +337,4 @@ Deployment is successful when:
 
 For ongoing support and documentation, see:
 - [DEPLOYMENT.md](../DEPLOYMENT.md) - Deployment guide
-- [docs/supabase-cloud-migration.md](./supabase-cloud-migration.md) - Migration details
 - [README.md](../README.md) - General documentation

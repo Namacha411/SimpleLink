@@ -86,7 +86,6 @@ CREATE POLICY "users_update_own_notes"
 CREATE POLICY "users_delete_own_notes"
   ON notes FOR DELETE
   USING (auth.uid() = user_id);
-
 -- Storage bucket and policies for note attachments
 
 -- note-attachments bucket
@@ -128,7 +127,6 @@ USING (
   bucket_id = 'note-attachments' AND
   auth.uid()::text = (storage.foldername(name))[1]
 );
-
 -- Advanced Search RPC Function
 -- Supports keywords, tags, date filtering with AND/OR operators
 
@@ -238,7 +236,6 @@ GRANT EXECUTE ON FUNCTION search_notes_advanced TO authenticated;
 
 -- Add comment for documentation
 COMMENT ON FUNCTION search_notes_advanced IS 'Advanced search function supporting keywords, tags, date ranges with AND/OR operators';
-
 -- 最近使用したタグを頻度順で取得するRPC関数
 CREATE OR REPLACE FUNCTION get_recent_tags(
   p_user_id UUID,
@@ -261,7 +258,6 @@ $$ LANGUAGE plpgsql STABLE;
 
 -- Grant execute permission to authenticated users
 GRANT EXECUTE ON FUNCTION get_recent_tags TO authenticated;
-
 -- Get notes that quote (repost) a specific note
 CREATE OR REPLACE FUNCTION get_quoting_notes(p_note_id UUID)
 RETURNS SETOF notes
@@ -309,7 +305,6 @@ $$;
 GRANT EXECUTE ON FUNCTION get_reply_notes TO authenticated;
 
 COMMENT ON FUNCTION get_reply_notes IS 'Returns notes that reply to the specified note, for the authenticated user';
-
 -- Fix Supabase Advisor warnings
 -- Addresses: function_search_path_mutable, extension_in_public, auth_rls_initplan, unused_index
 
@@ -382,7 +377,6 @@ AS $$
 DECLARE
   v_keyword TEXT;
   v_tag TEXT;
-  v_base_query TEXT;
   v_keyword_conditions TEXT[] := ARRAY[]::TEXT[];
   v_tag_conditions TEXT[] := ARRAY[]::TEXT[];
   v_date_conditions TEXT[] := ARRAY[]::TEXT[];

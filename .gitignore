@@ -7,3 +7,12 @@ test.http
 docker-compose.override.yml
 supabase/.temp/
 supabase/.branches/
+supabase/config.toml
+.claude/
+.DS_Store
+*.log
+.idea/
+.vscode/
+*.pem
+frontend/e2e/screenshots/
+frontend/test-results/.last-run.json

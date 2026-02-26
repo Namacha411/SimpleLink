@@ -57,6 +57,8 @@ All schema is managed via `supabase/migrations/`. Migrations are applied in time
 | `20260225000002_create_storage_bucket.sql` | note-attachments bucket + 4 storage policies |
 | `20260225000003_create_advanced_search.sql` | `search_notes_advanced()` RPC + GRANT |
 | `20260225000004_create_tags_function.sql` | `get_recent_tags()` RPC + GRANT |
+| `20260225000005_create_get_referencing_notes.sql` | `get_quoting_notes()` / `get_reply_notes()` RPC |
+| `20260226000001_fix_advisor_warnings.sql` | search_path fix, RLS optimization, unused index removal |
 
 ### Applying migrations
 
@@ -168,7 +170,7 @@ cp ../.env.local.example .env.local
 
 ```env
 # 本番環境の場合
-NEXT_PUBLIC_SUPABASE_URL=https://eobfagbqscdzqpbxmfty.supabase.co
+NEXT_PUBLIC_SUPABASE_URL=https://<your-project-ref>.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 
 # ローカル環境の場合
@@ -197,7 +199,7 @@ Vercel Dashboard → Project Settings → Environment Variables に追加:
 
 | Variable | Value | Environment |
 |----------|-------|-------------|
-| `NEXT_PUBLIC_SUPABASE_URL` | `https://eobfagbqscdzqpbxmfty.supabase.co` | Production, Preview, Development |
+| `NEXT_PUBLIC_SUPABASE_URL` | `https://<your-project-ref>.supabase.co` | Production, Preview, Development |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `eyJ...` | Production, Preview, Development |
 
 設定後に Vercel で再デプロイ（または main への push で自動デプロイ）。
@@ -216,6 +218,7 @@ GitHub Actions workflows are configured in `.github/workflows/`:
 | `SUPABASE_ACCESS_TOKEN` | From https://supabase.com/dashboard/account/tokens |
 | `SUPABASE_PROJECT_REF` | Your project reference ID (e.g. `abcdefghijklmnop`) |
 | `SUPABASE_DB_PASSWORD` | Your project database password |
+| `CODECOV_TOKEN` | From https://app.codecov.io — required for coverage report uploads |
 
 ## Security Checklist
 
@@ -278,7 +281,7 @@ project-ref は Supabase Dashboard → Settings → General の "Reference ID"�
 
 ```toml
 [remotes.production]
-project_id = "eobfagbqscdzqpbxmfty"  # 実際のproject-refに置き換える
+project_id = "your-project-ref"  # Replace with your actual project reference ID
 ```
 
 ### `supabase db push` fails with `uuid_generate_v4() does not exist`

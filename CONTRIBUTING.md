@@ -179,7 +179,7 @@ supabase-project/
 
 ## Key Technologies
 
-- **Frontend**: Next.js 16 (App Router), React 19, TypeScript
+- **Frontend**: Next.js 15 (App Router), React 19, TypeScript
 - **Backend**: Supabase (PostgreSQL, PostgREST, Auth, Storage, Realtime)
 - **Styling**: Tailwind CSS v4
 - **State Management**: Zustand, TanStack Query
