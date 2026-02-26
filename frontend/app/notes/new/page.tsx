@@ -122,7 +122,7 @@ function NewNoteContent() {
   )
 
   return (
-    <div className="fixed inset-0 bg-background flex flex-col z-50">
+    <div className="fixed inset-0 h-[100dvh] bg-background flex flex-col z-50">
       <div className="flex-1 overflow-hidden flex flex-col">
         <NoteForm
           mode="create"
