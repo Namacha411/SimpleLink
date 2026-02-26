@@ -163,14 +163,22 @@ export function parseQuery(queryString: string): ParsedQuery {
   }
 }
 
-function toLocalDayStart(dateStr: string): string {
-  const [year, month, day] = dateStr.split('-').map(Number)
-  return new Date(year, month - 1, day, 0, 0, 0, 0).toISOString()
+function toLocalDayStart(dateStr: string): string | undefined {
+  const parts = dateStr.split('-').map(Number)
+  if (parts.length !== 3 || parts.some(isNaN)) return undefined
+  const [year, month, day] = parts
+  const date = new Date(year, month - 1, day, 0, 0, 0, 0)
+  if (isNaN(date.getTime())) return undefined
+  return date.toISOString()
 }
 
-function toLocalDayEnd(dateStr: string): string {
-  const [year, month, day] = dateStr.split('-').map(Number)
-  return new Date(year, month - 1, day, 23, 59, 59, 999).toISOString()
+function toLocalDayEnd(dateStr: string): string | undefined {
+  const parts = dateStr.split('-').map(Number)
+  if (parts.length !== 3 || parts.some(isNaN)) return undefined
+  const [year, month, day] = parts
+  const date = new Date(year, month - 1, day, 23, 59, 59, 999)
+  if (isNaN(date.getTime())) return undefined
+  return date.toISOString()
 }
 
 /**
