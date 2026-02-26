@@ -15,20 +15,20 @@ Studioにアクセスすると、ブラウザのBasic認証ダイアログが表
 | 項目 | 値 |
 |------|-----|
 | ユーザー名 | `supabase` |
-| パスワード | `.env`の`DASHBOARD_PASSWORD`で設定した値 |
+| パスワード | `docker/.env`の`DASHBOARD_PASSWORD`で設定した値 |
 
-デフォルトパスワード（`.env.example`）: `this_password_is_insecure_and_should_be_updated`
+デフォルトパスワード（`docker/.env.example`）: `this_password_is_insecure_and_should_be_updated`
 
 ## パスワードの変更方法
 
-1. `.env`ファイルを開く
+1. `docker/.env`ファイルを開く
 2. `DASHBOARD_PASSWORD`の値を変更
 3. Supabaseを再起動
 
 ```bash
 # 再起動
-docker compose down
-docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml up -d
+cd docker && docker compose down
+cd docker && docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml up -d
 ```
 
 ## トラブルシューティング
@@ -53,10 +53,10 @@ docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml up -d
 
 ```bash
 # サービス状態を確認
-docker compose ps
+cd docker && docker compose ps
 
 # Kongのログを確認
-docker compose logs kong
+cd docker && docker compose logs kong
 ```
 
 ### 認証に失敗する
@@ -70,8 +70,8 @@ docker compose logs kong
 3. 変更後に再起動したか確認
 
 ```bash
-# .envの設定を確認
-grep DASHBOARD_PASSWORD .env
+# docker/.envの設定を確認
+grep DASHBOARD_PASSWORD docker/.env
 ```
 
 ## 技術的な背景
@@ -82,7 +82,7 @@ Supabase Studioは内部的にはポート3000で動作していますが、セ�
 
 ### Kong設定の参照
 
-Kongの設定は `volumes/api/kong.yml` に定義されています。Studioへのルーティングは以下のように設定されています:
+Kongの設定は `docker/volumes/api/kong.yml` に定義されています。Studioへのルーティングは以下のように設定されています:
 
 - `/` へのアクセスがStudioサービス（内部ポート3000）に転送される
 - Basic認証プラグインにより保護されている

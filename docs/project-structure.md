@@ -6,16 +6,42 @@
 
 ```
 supabase-project/
-├── frontend/              # Next.jsフロントエンドアプリケーション
-├── volumes/              # Supabaseサービスの永続化データとスクリプト
-├── dev/                  # 開発環境用のDocker設定
-├── utils/                # ユーティリティスクリプト
+├── .github/              # CI/CDワークフロー、Issue/PRテンプレート
+├── docker/               # Supabase Docker Composeテンプレート
+│   ├── docker-compose.yml         # メインサービス定義
+│   ├── docker-compose.s3.yml      # S3ストレージオーバーレイ
+│   ├── dev/
+│   │   └── docker-compose.dev.yml # 開発環境用オーバーライド
+│   ├── volumes/          # サービスの設定・データ
+│   │   ├── api/          # Kong設定
+│   │   ├── db/           # PostgreSQL初期化スクリプト
+│   │   ├── functions/    # Edge Functions (self-hosted copy)
+│   │   ├── logs/         # Vector設定
+│   │   ├── pooler/       # Supavisor設定
+│   │   └── storage/      # ストレージファイル（自動生成）
+│   ├── scripts/          # Docker/インフラ用スクリプト
+│   │   ├── generate-keys.sh       # JWT秘密鍵等の生成
+│   │   ├── db-passwd.sh           # DBパスワード更新
+│   │   ├── generate-init-sql.sh   # マイグレーション結合
+│   │   ├── generate-init-sql.ps1  # 同上（PowerShell版）
+│   │   └── reset-local.sh         # supabase db reset
+│   ├── .env.example      # 環境変数サンプル
+│   ├── .env              # 環境変数（Git無視）
+│   ├── reset.sh          # Docker環境フルリセット
+│   ├── CHANGELOG.md      # サービス更新履歴（upstream）
+│   └── versions.md       # Dockerイメージバージョン履歴
 ├── docs/                 # プロジェクトドキュメント
-├── docker-compose.yml    # Supabase本番用Docker設定
-├── docker-compose.dev.yml # 開発環境用Docker設定（メールサーバーなど）
-├── .env                  # Supabase環境変数
-├── .env.example          # 環境変数のサンプル
-└── CLAUDE.md            # Claude Code用のプロジェクト情報
+├── frontend/             # Next.jsフロントエンドアプリケーション
+├── scripts/              # アプリレベルスクリプト
+│   ├── deploy.js          # 本番デプロイ
+│   └── switch-env.js      # 環境切り替え
+├── supabase/             # Supabase CLI設定
+│   ├── migrations/        # スキーママイグレーション（唯一のソース）
+│   └── functions/         # Edge Functions（Cloud用）
+├── .env.local.example    # フロントエンド用環境変数サンプル
+├── .env.production.example # 本番環境変数サンプル
+├── CLAUDE.md             # Claude Code用プロジェクト情報
+└── README.md             # プロジェクト概要
 ```
 
 ## フロントエンド構造 (frontend/)
@@ -66,14 +92,14 @@ frontend/
 - Supabaseクライアントの作成関数
 - 環境変数からURLとAPIキーを読み込み
 
-## Supabase構造 (volumes/)
+## Supabase Docker構造 (docker/volumes/)
 
 ```
-volumes/
+docker/volumes/
 ├── db/                        # PostgreSQLデータベース
 │   ├── init/
-│   │   └── data.sql          # 初期データとスキーマ（notesテーブルなど）
-│   ├── data/                 # データベースファイル（自動生成）
+│   │   └── data.sql          # 初期データとスキーマ（マイグレーションから生成）
+│   ├── data/                 # データベースファイル（自動生成、Git無視）
 │   ├── roles.sql            # ロール定義
 │   ├── jwt.sql              # JWT設定
 │   └── webhooks.sql         # Webhook設定
@@ -88,12 +114,12 @@ volumes/
 ├── logs/
 │   └── vector.yml          # ログ収集設定
 │
-└── storage/                # ストレージファイル（自動生成）
+└── storage/                # ストレージファイル（自動生成、Git無視）
 ```
 
-### データベーススキーマ (volumes/db/init/data.sql)
+### データベーススキーマ (docker/volumes/db/init/data.sql)
 
-現在定義されているテーブル：
+このファイルは `supabase/migrations/` から自動生成されます（`./docker/scripts/generate-init-sql.sh`）。直接編集せず、マイグレーションファイルを編集してください。
 
 #### `notes` テーブル
 | カラム | 型 | 説明 |
@@ -117,13 +143,12 @@ volumes/
 - ユーザーは自分のノートのみ閲覧・編集可能
 - 削除されたノートは表示されない
 
-#### ストレージバケット: `note-images`
-- ユーザーは自分のフォルダにのみ画像アップロード可能
-- すべての画像は公開で閲覧可能
+#### ストレージバケット: `note-attachments`
+- ユーザーは自分のフォルダにのみファイルアップロード可能
 
 ## 環境変数
 
-### ルート `.env` (Supabase用)
+### `docker/.env` (Supabase Docker用)
 
 ```env
 # 重要な環境変数（例）
@@ -158,7 +183,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGc...
 | meta | supabase-meta | DB管理API | 5555 |
 | analytics | supabase-analytics | Logflare分析 | 4000 |
 
-### 開発専用サービス (docker-compose.dev.yml)
+### 開発専用サービス (docker/dev/docker-compose.dev.yml)
 
 | サービス名 | コンテナ名 | 説明 | ポート |
 |-----------|----------|------|-------|
@@ -166,53 +191,37 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGc...
 
 ## 開発フロー
 
-### 1. 新機能追加時
+### 1. 新機能追加時（スキーマ変更を伴う）
 
 ```
-1. データベーススキーマ変更 (volumes/db/init/data.sql)
-2. スキーマを適用
-   docker exec -i supabase-db psql -U postgres -d postgres < volumes/db/init/data.sql
-3. フロントエンド実装 (frontend/app/, frontend/components/)
-4. テスト
+1. マイグレーションファイルを作成
+   supabase migration new <description>
+
+2. SQLを記述してローカルで適用
+   supabase db reset
+
+3. Docker Compose用のinit SQLを再生成
+   ./docker/scripts/generate-init-sql.sh
+
+4. フロントエンド実装 (frontend/app/, frontend/components/)
+
+5. テスト
 ```
 
-### 2. 既存機能修正時
-
-```
-1. フロントエンド修正
-2. ブラウザで確認（ホットリロード対応）
-```
-
-### 3. データベースを完全リセットしたい場合
+### 2. データベースを完全リセットしたい場合
 
 ```bash
-docker compose down -v
-docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml up -d
-```
-
-## 今後追加される予定のディレクトリ/ファイル
-
-```
-frontend/
-├── components/          # 再利用可能なUIコンポーネント
-│   ├── NoteEditor.tsx  # Markdownエディタ
-│   ├── NoteList.tsx    # ノート一覧
-│   └── Timeline.tsx    # タイムライン表示
-│
-├── hooks/              # カスタムフック
-│   └── useNotes.ts    # ノート操作用フック
-│
-└── types/             # TypeScript型定義
-    └── note.ts        # Note型
+cd docker && docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml down -v
+cd docker && docker compose -f docker-compose.yml -f ./dev/docker-compose.dev.yml up -d
 ```
 
 ## よく編集するファイル
 
 開発中によく触るファイル：
 
-1. **データベーススキーマ**: `volumes/db/init/data.sql`
+1. **マイグレーション**: `supabase/migrations/*.sql`
 2. **ページコンポーネント**: `frontend/app/*/page.tsx`
-3. **環境変数**: `frontend/.env.local`, `.env`
+3. **環境変数**: `frontend/.env.local`, `docker/.env`
 4. **スタイル**: `frontend/app/globals.css`
 
 ## 参照すべきドキュメント
@@ -220,4 +229,4 @@ frontend/
 - `docs/spec.md` - プロジェクトの仕様書
 - `docs/getting-started.md` - 環境セットアップガイド
 - `CLAUDE.md` - Supabase Docker環境の詳細
-- `CHANGELOG.md` - Supabaseサービスの更新履歴
+- `docker/CHANGELOG.md` - Supabaseサービスの更新履歴

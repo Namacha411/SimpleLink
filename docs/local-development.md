@@ -114,7 +114,7 @@ supabase db reset
 supabase db push
 
 # 5. Regenerate the Docker Compose init SQL
-./scripts/generate-init-sql.sh
+./docker/scripts/generate-init-sql.sh
 ```
 
 ### Ending a development session
@@ -138,15 +138,15 @@ Previously, `docker compose up` was used to run a self-hosted Supabase stack.
 
 | | `docker compose up` (legacy) | `supabase start` (current) |
 |---|---|---|
-| Config file | `.env` + `docker-compose.yml` | `supabase/config.toml` |
-| Schema management | Manual updates to `volumes/db/init/data.sql` | `supabase/migrations/` as single source of truth |
+| Config file | `docker/.env` + `docker/docker-compose.yml` | `supabase/config.toml` |
+| Schema management | Manual updates to `docker/volumes/db/init/data.sql` | `supabase/migrations/` as single source of truth |
 | Studio URL | `http://localhost:3000` | `http://127.0.0.1:54323` |
 | API URL | `http://localhost:8000` | `http://127.0.0.1:54321` |
 | DB reset | Delete containers + restart | `supabase db reset` |
 | Production deploy | Manually copy-paste SQL | `supabase db push` |
 
-The Docker Compose environment still works using `volumes/db/init/data.sql`
-(auto-generated from migrations via `./scripts/generate-init-sql.sh`).
+The Docker Compose environment still works using `docker/volumes/db/init/data.sql`
+(auto-generated from migrations via `./docker/scripts/generate-init-sql.sh`).
 
 ---
 

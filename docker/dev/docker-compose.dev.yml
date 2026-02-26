@@ -2,7 +2,7 @@
 services:
   studio:
     build:
-      context: ..
+      context: ../..
       dockerfile: apps/studio/Dockerfile
       target: dev
     ports:
@@ -10,7 +10,7 @@ services:
     develop:
       watch:
         - action: sync
-          path: ../apps/studio
+          path: ../../apps/studio
           target: /app/apps/studio
           ignore:
             - node_modules/
