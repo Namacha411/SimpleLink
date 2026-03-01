@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useEffect, useState, useCallback } from 'react'
+import { Suspense, useEffect, useState, useCallback, useMemo } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { HelpCircle } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
@@ -11,10 +11,9 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { SearchResults } from '@/components/search/SearchResults'
 import { SearchFilters, SearchSyntaxHelp } from '@/components/search/SearchFilters'
-import { useSearchNotes } from '@/hooks/useSearch'
-import { useAdvancedSearch } from '@/hooks/useAdvancedSearch'
+import { DateRangePicker } from '@/components/search/DateRangePicker'
+import { useAdvancedSearch, parseQuery, filtersToParams } from '@/hooks/useAdvancedSearch'
 import { RecentTags } from '@/components/tags/RecentTags'
-import type { SearchType } from '@/types/search'
 
 function SearchContent() {
   const { user, loading } = useAuth()
@@ -22,41 +21,50 @@ function SearchContent() {
   const searchParams = useSearchParams()
 
   const initialQuery = searchParams.get('q') || ''
-  const initialType = (searchParams.get('type') as SearchType) || 'fulltext'
+  const initialDateStart = searchParams.get('date_start') || ''
+  const initialDateEnd = searchParams.get('date_end') || ''
 
   const [inputValue, setInputValue] = useState(initialQuery)
   const [query, setQuery] = useState(initialQuery)
-  const [searchType, setSearchType] = useState<SearchType>(initialType)
+  const [dateStart, setDateStart] = useState(initialDateStart)
+  const [dateEnd, setDateEnd] = useState(initialDateEnd)
   const [showSyntaxHelp, setShowSyntaxHelp] = useState(false)
 
-  // Use appropriate search hook based on search type
-  const isAdvancedMode = searchType === 'advanced'
+  // Parse text input for keywords/tags only (ignore any date filters typed in text box)
+  const parsedQuery = useMemo(() => {
+    const parsed = parseQuery(query)
+    const textOnlyFilters = parsed.filters.filter(
+      f => f.type === 'keyword' || f.type === 'tag'
+    )
+    return { ...parsed, filters: textOnlyFilters }
+  }, [query])
 
-  // Only enable the hook that's actually being used to avoid cache conflicts
-  const basicSearch = useSearchNotes(isAdvancedMode ? '' : query, searchType)
-  const advancedSearch = useAdvancedSearch(isAdvancedMode ? query : '')
+  const { data: notes, isLoading, isError } = useAdvancedSearch(query, {
+    dateStart: dateStart || undefined,
+    dateEnd: dateEnd || undefined,
+  })
 
-  const { data: notes, isLoading, isError } = isAdvancedMode ? advancedSearch : basicSearch
-  const parsedQuery = isAdvancedMode ? advancedSearch.parsedQuery : null
+  const hasAnyFilter = !!query.trim() || !!dateStart || !!dateEnd
 
   // Update URL when search params change
-  const updateURL = useCallback((q: string, type: SearchType) => {
+  const updateURL = useCallback((q: string, ds: string, de: string) => {
     const params = new URLSearchParams()
     if (q) params.set('q', q)
-    if (type !== 'fulltext') params.set('type', type)
+    if (ds) params.set('date_start', ds)
+    if (de) params.set('date_end', de)
     const newURL = params.toString() ? `/search?${params.toString()}` : '/search'
     router.replace(newURL, { scroll: false })
   }, [router])
 
-  // Debounce search input
+  // Debounce text search input
   useEffect(() => {
     const timer = setTimeout(() => {
       setQuery(inputValue)
-      updateURL(inputValue, searchType)
+      updateURL(inputValue, dateStart, dateEnd)
     }, 300)
 
     return () => clearTimeout(timer)
-  }, [inputValue, searchType, updateURL])
+  }, [inputValue, dateStart, dateEnd, updateURL])
 
   // Redirect if not authenticated
   useEffect(() => {
@@ -77,23 +85,22 @@ function SearchContent() {
     return null
   }
 
-  const searchTypes: { value: SearchType; label: string }[] = [
-    { value: 'fulltext', label: '全文' },
-    { value: 'tag', label: 'タグ' },
-    { value: 'title', label: 'タイトル' },
-    { value: 'advanced', label: '高度な検索' },
-  ]
+  const handleDateStartChange = (value: string) => {
+    setDateStart(value)
+    updateURL(query, value, dateEnd)
+  }
 
-  const handleTypeChange = (type: SearchType) => {
-    setSearchType(type)
-    updateURL(query, type)
+  const handleDateEndChange = (value: string) => {
+    setDateEnd(value)
+    updateURL(query, dateStart, value)
   }
 
   const handleTagClick = (tag: string) => {
-    setInputValue(tag)
-    setQuery(tag)
-    setSearchType('tag')
-    updateURL(tag, 'tag')
+    const tagToken = `#${tag}`
+    const newValue = inputValue.trim()
+      ? `${inputValue.trim()} ${tagToken}`
+      : tagToken
+    setInputValue(newValue)
   }
 
   return (
@@ -108,48 +115,39 @@ function SearchContent() {
             <div className="space-y-4">
               <Input
                 type="text"
-                placeholder={isAdvancedMode
-                  ? "例: keyword AND #tag date:>2024-01-01"
-                  : "検索キーワードを入力..."}
+                placeholder="キーワードまたは #タグ を入力..."
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 className="w-full"
               />
 
-              <div className="flex gap-2 flex-wrap items-center">
-                {searchTypes.map((type) => (
-                  <Button
-                    key={type.value}
-                    variant={searchType === type.value ? 'default' : 'outline'}
-                    size="sm"
-                    onClick={() => handleTypeChange(type.value)}
-                  >
-                    {type.label}
-                  </Button>
-                ))}
+              <DateRangePicker
+                dateStart={dateStart}
+                dateEnd={dateEnd}
+                onDateStartChange={handleDateStartChange}
+                onDateEndChange={handleDateEndChange}
+              />
 
-                {isAdvancedMode && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setShowSyntaxHelp(!showSyntaxHelp)}
-                    className="ml-auto"
-                  >
-                    <HelpCircle className="h-4 w-4 mr-1" />
-                    構文ヘルプ
-                  </Button>
-                )}
+              <div className="flex items-center justify-end">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowSyntaxHelp(!showSyntaxHelp)}
+                >
+                  <HelpCircle className="h-4 w-4 mr-1" />
+                  構文ヘルプ
+                </Button>
               </div>
 
-              {isAdvancedMode && showSyntaxHelp && (
+              {showSyntaxHelp && (
                 <SearchSyntaxHelp />
               )}
 
-              {isAdvancedMode && parsedQuery && parsedQuery.filters.length > 0 && (
+              {parsedQuery.filters.length > 0 && (
                 <SearchFilters filters={parsedQuery.filters} />
               )}
 
-              {isAdvancedMode && parsedQuery && !parsedQuery.isValid && (
+              {!parsedQuery.isValid && (
                 <div className="text-sm text-destructive bg-destructive/10 p-3 rounded-lg">
                   検索構文エラー: {parsedQuery.errorMessage}
                 </div>
@@ -166,7 +164,7 @@ function SearchContent() {
                 notes={notes}
                 isLoading={isLoading}
                 isError={isError}
-                query={query}
+                query={hasAnyFilter ? query || ' ' : ''}
               />
             </div>
           </div>

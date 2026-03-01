@@ -105,9 +105,6 @@ export function SearchSyntaxHelp() {
         <li><code className="bg-muted px-1 rounded">word1 AND word2</code> - 両方を含む</li>
         <li><code className="bg-muted px-1 rounded">word1 OR word2</code> - いずれかを含む</li>
         <li><code className="bg-muted px-1 rounded">#tagname</code> - タグ検索</li>
-        <li><code className="bg-muted px-1 rounded">date:2024-01-15</code> - 特定日</li>
-        <li><code className="bg-muted px-1 rounded">date:&gt;2024-01-01</code> - 指定日以降</li>
-        <li><code className="bg-muted px-1 rounded">date:&lt;2024-01-31</code> - 指定日以前</li>
       </ul>
     </div>
   )

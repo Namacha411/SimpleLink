@@ -163,7 +163,7 @@ export function parseQuery(queryString: string): ParsedQuery {
   }
 }
 
-function toLocalDayStart(dateStr: string): string | undefined {
+export function toLocalDayStart(dateStr: string): string | undefined {
   const parts = dateStr.split('-').map(Number)
   if (parts.length !== 3 || parts.some(isNaN)) return undefined
   const [year, month, day] = parts
@@ -172,7 +172,7 @@ function toLocalDayStart(dateStr: string): string | undefined {
   return date.toISOString()
 }
 
-function toLocalDayEnd(dateStr: string): string | undefined {
+export function toLocalDayEnd(dateStr: string): string | undefined {
   const parts = dateStr.split('-').map(Number)
   if (parts.length !== 3 || parts.some(isNaN)) return undefined
   const [year, month, day] = parts
@@ -238,10 +238,14 @@ export function filtersToParams(filters: ParsedFilter[]): AdvancedSearchParams {
  *
  * Parses search queries and retrieves notes matching keywords, tags, and date ranges.
  *
- * @param query - Search query string
+ * @param query - Search query string (keywords and #tags)
+ * @param datePicker - Optional date range from calendar picker (YYYY-MM-DD strings)
  * @returns Search result with parsed query, search params, and query state
  */
-export function useAdvancedSearch(query: string) {
+export function useAdvancedSearch(
+  query: string,
+  datePicker?: { dateStart?: string; dateEnd?: string }
+) {
   const supabase = createClient()
 
   // Parse the query string
@@ -251,23 +255,30 @@ export function useAdvancedSearch(query: string) {
     [parsedQuery.filters]
   )
 
-  const result = useQuery({
-    queryKey: noteKeys.search(query, 'advanced'),
-    queryFn: async () => {
-      if (!query.trim()) {
-        return [] as Note[]
-      }
+  const cacheKey = `${query}|${datePicker?.dateStart || ''}|${datePicker?.dateEnd || ''}`
 
+  const result = useQuery({
+    queryKey: noteKeys.search(cacheKey, 'advanced'),
+    queryFn: async () => {
       // Parse query directly inside queryFn to avoid stale closure references
       const parsed = parseQuery(query)
       const params = filtersToParams(parsed.filters)
+
+      // Date picker values override text-parsed date values
+      const effectiveDateStart = datePicker?.dateStart
+        ? toLocalDayStart(datePicker.dateStart) ?? params.dateStart
+        : params.dateStart
+
+      const effectiveDateEnd = datePicker?.dateEnd
+        ? toLocalDayEnd(datePicker.dateEnd) ?? params.dateEnd
+        : params.dateEnd
 
       // Check if we have any actual filters
       const hasFilters =
         params.keywords.length > 0 ||
         params.tags.length > 0 ||
-        params.dateStart ||
-        params.dateEnd
+        effectiveDateStart ||
+        effectiveDateEnd
 
       if (!hasFilters) {
         return [] as Note[]
@@ -282,8 +293,8 @@ export function useAdvancedSearch(query: string) {
       const rpcParams = {
         p_keywords: params.keywords,
         p_tags: params.tags,
-        p_date_start: params.dateStart || null,
-        p_date_end: params.dateEnd || null,
+        p_date_start: effectiveDateStart || null,
+        p_date_end: effectiveDateEnd || null,
         p_operator: params.operator
       }
 
@@ -292,7 +303,7 @@ export function useAdvancedSearch(query: string) {
       if (error) throw error
       return (data || []) as Note[]
     },
-    enabled: !!query.trim()
+    enabled: !!query.trim() || !!datePicker?.dateStart || !!datePicker?.dateEnd
   })
 
   return {

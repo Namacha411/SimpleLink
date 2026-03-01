@@ -34,7 +34,7 @@ export function RecentTags({ onTagClick, limit = 10 }: RecentTagsProps) {
         return (
           <Link
             key={tagInfo.tag}
-            href={`/search?q=${encodeURIComponent(tagInfo.tag)}&type=tag`}
+            href={`/search?q=${encodeURIComponent('#' + tagInfo.tag)}`}
             className="inline-flex items-center px-2.5 py-1 text-xs font-medium rounded-full bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors"
           >
             #{tagInfo.tag}
