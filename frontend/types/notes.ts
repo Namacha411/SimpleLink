@@ -33,3 +33,17 @@ export interface CreateNoteInput {
 export interface UpdateNoteInput {
   content: string
 }
+
+/**
+ * A note with the number of times it has been quoted by other notes.
+ */
+export interface NoteWithQuoteCount extends Note {
+  quote_count: number
+}
+
+/**
+ * A note with the number of replies it has received.
+ */
+export interface NoteWithReplyCount extends Note {
+  reply_count: number
+}

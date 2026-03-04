@@ -8,6 +8,7 @@ import { Sidebar } from '@/components/layout/Sidebar'
 import { BottomNav } from '@/components/layout/BottomNav'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ActivityCalendarWrapper } from '@/components/activity/ActivityCalendar'
+import { StatisticsSections } from '@/components/activity/StatisticsSections'
 import { useActivityData } from '@/hooks/useActivity'
 
 /**
@@ -94,6 +95,10 @@ export default function ActivityPage() {
                 )}
               </CardContent>
             </Card>
+
+            <div className="mt-6">
+              <StatisticsSections />
+            </div>
           </div>
         </main>
       </div>
