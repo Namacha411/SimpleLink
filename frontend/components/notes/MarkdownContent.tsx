@@ -103,6 +103,21 @@ export function MarkdownContent({
           h6: ({ children }) =>
             variant === 'preview' ? <span>{children}</span> : <h6>{children}</h6>,
 
+          // Prevent nested <a> tags in preview mode (NoteCard wraps card in <Link>)
+          a: ({ href, children }) =>
+            variant === 'preview' ? (
+              <span>{children}</span>
+            ) : (
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {children}
+              </a>
+            ),
+
           // Hide images in preview mode
           img: ({ src, alt }) =>
             variant === 'preview' ? null : <img src={src} alt={alt} />,
