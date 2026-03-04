@@ -1,18 +1,20 @@
 'use client'
 
-import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { createClient } from '@/lib/supabase'
 import { noteKeys } from '@/lib/queryClient'
 import type { Note, NoteWithQuoteCount, NoteWithReplyCount } from '@/types/notes'
-import { useRecentTags } from '@/hooks/useTags'
+import type { TagInfo } from '@/hooks/useTags'
 
 /**
  * Returns ISO date strings (YYYY-MM-DD) for statistics time periods relative to today.
  */
 export function getStatisticsDates(today: Date = new Date()) {
   function toISODate(d: Date): string {
-    return d.toISOString().split('T')[0]
+    const year = d.getFullYear()
+    const month = String(d.getMonth() + 1).padStart(2, '0')
+    const day = String(d.getDate()).padStart(2, '0')
+    return `${year}-${month}-${day}`
   }
 
   const yesterday = new Date(today)
@@ -45,6 +47,7 @@ export function useRandomNote() {
 
   return useQuery({
     queryKey: noteKeys.randomNote(),
+    staleTime: 5000,
     queryFn: async (): Promise<Note | null> => {
       const { data, error } = await supabase.rpc('get_random_note')
       if (error) throw error
@@ -68,6 +71,7 @@ export function useNoteOnDate(isoDate: string | null) {
   return useQuery({
     queryKey: noteKeys.noteOnDate(isoDate ?? ''),
     enabled: !!isoDate,
+    staleTime: 5000,
     queryFn: async (): Promise<Note | null> => {
       if (!isoDate) return null
 
@@ -105,6 +109,7 @@ export function useMostQuotedNotes(limit: number = 5) {
 
   return useQuery({
     queryKey: noteKeys.mostQuoted(limit),
+    staleTime: 5000,
     queryFn: async (): Promise<NoteWithQuoteCount[]> => {
       const { data, error } = await supabase.rpc('get_most_quoted_notes', {
         p_limit: limit,
@@ -126,6 +131,7 @@ export function useMostRepliedNotes(limit: number = 5) {
 
   return useQuery({
     queryKey: noteKeys.mostReplied(limit),
+    staleTime: 5000,
     queryFn: async (): Promise<NoteWithReplyCount[]> => {
       const { data, error } = await supabase.rpc('get_most_replied_notes', {
         p_limit: limit,
@@ -139,18 +145,25 @@ export function useMostRepliedNotes(limit: number = 5) {
 /**
  * Fetches tags sorted by frequency (descending) for the tag ranking section.
  *
- * Reuses get_recent_tags RPC with a large limit, then sorts client-side by frequency.
+ * Uses get_top_tags_by_frequency RPC which orders by frequency DESC server-side.
  *
  * @param limit - Maximum number of tags to return (default 10)
- * @returns Query result with sorted TagInfo array
+ * @returns Query result with TagInfo array sorted by frequency
  */
 export function useTagRanking(limit: number = 10) {
-  const { data: allTags, isLoading, isError } = useRecentTags(100)
+  const supabase = createClient()
 
-  const sortedTags = useMemo(
-    () => [...(allTags ?? [])].sort((a, b) => b.frequency - a.frequency).slice(0, limit),
-    [allTags, limit]
-  )
+  const { data, isLoading, isError } = useQuery({
+    queryKey: noteKeys.tagRanking(limit),
+    staleTime: 5000,
+    queryFn: async (): Promise<TagInfo[]> => {
+      const { data, error } = await supabase.rpc('get_top_tags_by_frequency', {
+        p_limit: limit,
+      })
+      if (error) throw error
+      return (data ?? []) as TagInfo[]
+    },
+  })
 
-  return { data: sortedTags, isLoading, isError }
+  return { data: data ?? [], isLoading, isError }
 }

@@ -5,14 +5,20 @@
 CREATE OR REPLACE FUNCTION public.get_random_note()
 RETURNS SETOF public.notes
 LANGUAGE sql
-STABLE
+VOLATILE
 SECURITY INVOKER
 SET search_path = ''
 AS $$
-  SELECT * FROM public.notes
-  WHERE user_id = (SELECT auth.uid())
-    AND deleted_at IS NULL
-  ORDER BY RANDOM()
+  WITH cnt AS (
+    SELECT GREATEST(COUNT(*), 1)::BIGINT AS total
+    FROM public.notes
+    WHERE user_id = (SELECT auth.uid()) AND deleted_at IS NULL
+  )
+  SELECT n.*
+  FROM public.notes n
+  WHERE n.user_id = (SELECT auth.uid()) AND n.deleted_at IS NULL
+  ORDER BY n.id
+  OFFSET (SELECT FLOOR(random() * total)::BIGINT FROM cnt)
   LIMIT 1;
 $$;
 
