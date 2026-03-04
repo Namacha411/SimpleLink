@@ -255,7 +255,11 @@ export function useAdvancedSearch(
     [parsedQuery.filters]
   )
 
-  const cacheKey = `${query}|${datePicker?.dateStart || ''}|${datePicker?.dateEnd || ''}`
+  const cacheKey = JSON.stringify({
+    query,
+    dateStart: datePicker?.dateStart ?? '',
+    dateEnd: datePicker?.dateEnd ?? '',
+  })
 
   const result = useQuery({
     queryKey: noteKeys.search(cacheKey, 'advanced'),

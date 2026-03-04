@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button'
 import { SearchResults } from '@/components/search/SearchResults'
 import { SearchFilters, SearchSyntaxHelp } from '@/components/search/SearchFilters'
 import { DateRangePicker } from '@/components/search/DateRangePicker'
-import { useAdvancedSearch, parseQuery, filtersToParams } from '@/hooks/useAdvancedSearch'
+import { useAdvancedSearch, parseQuery } from '@/hooks/useAdvancedSearch'
 import { RecentTags } from '@/components/tags/RecentTags'
 
 function SearchContent() {
@@ -39,7 +39,12 @@ function SearchContent() {
     return { ...parsed, filters: textOnlyFilters }
   }, [query])
 
-  const { data: notes, isLoading, isError } = useAdvancedSearch(query, {
+  // Strip date: tokens so display filters and actual search are in sync
+  const queryForSearch = useMemo(() => {
+    return query.replace(/\bdate:[^\s]+/g, '').trim()
+  }, [query])
+
+  const { data: notes, isLoading, isError } = useAdvancedSearch(queryForSearch, {
     dateStart: dateStart || undefined,
     dateEnd: dateEnd || undefined,
   })
@@ -164,7 +169,8 @@ function SearchContent() {
                 notes={notes}
                 isLoading={isLoading}
                 isError={isError}
-                query={hasAnyFilter ? query || ' ' : ''}
+                query={query}
+                hasDateFilter={!!dateStart || !!dateEnd}
               />
             </div>
           </div>

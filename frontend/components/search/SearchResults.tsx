@@ -8,10 +8,11 @@ interface SearchResultsProps {
   isLoading: boolean
   isError: boolean
   query: string
+  hasDateFilter?: boolean
 }
 
-export function SearchResults({ notes, isLoading, isError, query }: SearchResultsProps) {
-  if (!query.trim()) {
+export function SearchResults({ notes, isLoading, isError, query, hasDateFilter }: SearchResultsProps) {
+  if (!query.trim() && !hasDateFilter) {
     return (
       <div className="text-center py-12 text-muted-foreground">
         検索キーワードを入力してください
@@ -38,7 +39,7 @@ export function SearchResults({ notes, isLoading, isError, query }: SearchResult
   if (!notes || notes.length === 0) {
     return (
       <div className="text-center py-12 text-muted-foreground">
-        「{query}」に一致する結果はありません
+        {query.trim() ? `「${query}」に一致する結果はありません` : 'この期間のノートはありません'}
       </div>
     )
   }
