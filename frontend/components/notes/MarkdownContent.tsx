@@ -103,6 +103,30 @@ export function MarkdownContent({
           h6: ({ children }) =>
             variant === 'preview' ? <span>{children}</span> : <h6>{children}</h6>,
 
+          // Prevent nested <a> tags in preview mode (NoteCard wraps card in <Link>)
+          a: ({ href, children, onClick, ...props }) => {
+            if (variant === 'preview') {
+              return <span>{children}</span>
+            }
+
+            const isExternal = typeof href === 'string' && /^https?:\/\//.test(href)
+
+            return (
+              <a
+                href={href}
+                {...props}
+                target={isExternal ? '_blank' : undefined}
+                rel={isExternal ? 'noopener noreferrer' : undefined}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onClick?.(e)
+                }}
+              >
+                {children}
+              </a>
+            )
+          },
+
           // Hide images in preview mode
           img: ({ src, alt }) =>
             variant === 'preview' ? null : <img src={src} alt={alt} />,
