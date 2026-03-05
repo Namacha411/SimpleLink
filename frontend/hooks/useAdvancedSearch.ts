@@ -15,6 +15,7 @@ import {
 } from 'search-input-query-parser'
 import { createClient } from '@/lib/supabase'
 import { noteKeys } from '@/lib/queryClient'
+import { toLocalDayStart, toLocalDayEnd } from '@/lib/dateUtils'
 import type { Note } from '@/types/notes'
 import type { ParsedQuery, ParsedFilter, AdvancedSearchParams } from '@/types/search'
 
@@ -161,24 +162,6 @@ export function parseQuery(queryString: string): ParsedQuery {
       isValid: true
     }
   }
-}
-
-export function toLocalDayStart(dateStr: string): string | undefined {
-  const parts = dateStr.split('-').map(Number)
-  if (parts.length !== 3 || parts.some(isNaN)) return undefined
-  const [year, month, day] = parts
-  const date = new Date(year, month - 1, day, 0, 0, 0, 0)
-  if (isNaN(date.getTime())) return undefined
-  return date.toISOString()
-}
-
-export function toLocalDayEnd(dateStr: string): string | undefined {
-  const parts = dateStr.split('-').map(Number)
-  if (parts.length !== 3 || parts.some(isNaN)) return undefined
-  const [year, month, day] = parts
-  const date = new Date(year, month - 1, day, 23, 59, 59, 999)
-  if (isNaN(date.getTime())) return undefined
-  return date.toISOString()
 }
 
 /**

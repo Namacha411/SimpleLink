@@ -248,10 +248,10 @@ function TagRankingCard() {
         {isError && (
           <div className="text-sm text-destructive py-4 text-center">取得できませんでした</div>
         )}
-        {!isLoading && !isError && tags.length === 0 && (
+        {!isLoading && !isError && tags && tags.length === 0 && (
           <div className="text-sm text-muted-foreground py-4 text-center">データがありません</div>
         )}
-        {!isLoading && !isError && tags.length > 0 && (
+        {!isLoading && !isError && tags && tags.length > 0 && (
           <div className="space-y-1">
             {tags.map((tagInfo: TagInfo, index: number) => (
               <Link
