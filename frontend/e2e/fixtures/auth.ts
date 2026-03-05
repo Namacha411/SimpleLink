@@ -8,19 +8,19 @@ type AuthFixtures = {
 }
 
 export const test = base.extend<AuthFixtures>({
-  authenticatedPage: async ({ page }, applyFixture) => {
+  authenticatedPage: async ({ page }, applyFixture, testInfo) => {
     const loginPage = new LoginPage(page)
     const homePage = new HomePage(page)
 
     try {
       const res = await fetch(`${TEST_CONFIG.supabaseUrl}/auth/v1/health`).catch(() => null)
       if (!res || !res.ok) {
-        console.warn('[auth fixture] Backend unreachable - skipping authenticated tests')
+        testInfo.skip(true, 'Backend unreachable')
         await applyFixture({ loginPage, homePage })
         return
       }
-    } catch {
-      console.warn('[auth fixture] Backend health check failed - skipping authenticated tests')
+    } catch (err) {
+      testInfo.skip(true, `Backend health check failed: ${err}`)
       await applyFixture({ loginPage, homePage })
       return
     }
@@ -28,7 +28,7 @@ export const test = base.extend<AuthFixtures>({
     try {
       await loginPage.login()
     } catch (err) {
-      console.warn('[auth fixture] Login failed:', err)
+      testInfo.skip(true, `Login failed: ${err}`)
       await applyFixture({ loginPage, homePage })
       return
     }

@@ -66,9 +66,12 @@ test.describe('Settings', () => {
     await settingsPage.gotoApi()
 
     await expect(page.locator('text=API ベース URL')).toBeVisible()
-    // Either token is shown or "トークンを取得" button is present
-    const hasToken = await page.locator('text=アクセストークン').isVisible().catch(() => false)
-    expect(hasToken).toBeTruthy()
+    // Either the token value UI or the "トークンを取得" button must be present
+    const tokenValueLocator = page.locator('[data-testid="access-token-value"]')
+    const getTokenButtonLocator = page.locator('button:has-text("トークンを取得")')
+    const hasTokenValue = await tokenValueLocator.isVisible().catch(() => false)
+    const hasGetTokenButton = await getTokenButtonLocator.isVisible().catch(() => false)
+    expect(hasTokenValue || hasGetTokenButton).toBeTruthy()
   })
 
   test('APIページにエンドポイントURLコピー機能がある', async ({ page, authenticatedPage }) => {

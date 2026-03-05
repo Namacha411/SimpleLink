@@ -68,7 +68,8 @@ test.describe('Attachment Tests', () => {
 
     const formArea = page.locator('div').filter({ has: noteFormPage.textarea }).first()
     await formArea.dispatchEvent('dragover')
-    // No assertion needed — just verify no error is thrown
+    // Verify form area is still visible (no crash from dragover event)
+    await expect(formArea).toBeVisible()
   })
 
   test('添付ボタンクリック → ファイル入力が開く', async ({ page, authenticatedPage }) => {

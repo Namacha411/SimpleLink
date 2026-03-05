@@ -103,11 +103,11 @@ test.describe.serial('Trash', () => {
     await trashPage.goto()
 
     const noteCount = await trashPage.noteCards.count()
-    if (noteCount === 0) {
-      await expect(trashPage.emptyMessage).toBeVisible()
+    if (noteCount !== 0) {
+      test.skip(true, 'Trash not empty – skipping empty-state message test')
+      return
     }
-    // If trash has notes (from other test runs), this assertion doesn't apply.
-    expect(true).toBe(true)
+    await expect(trashPage.emptyMessage).toBeVisible()
   })
 
   test('「すべて削除」→ ゴミ箱が空になる', async () => {

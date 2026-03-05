@@ -128,7 +128,7 @@ test.describe.serial('Search', () => {
     await searchPage.goto()
 
     // Click any tag chip in the recent tags area
-    const tagChip = sharedPage.locator('button').filter({ hasText: /^[a-zA-Z0-9ぁ-んァ-ヶ一-龯]+$/ }).first()
+    const tagChip = sharedPage.locator('button').filter({ hasText: /^#[a-zA-Z0-9ぁ-んァ-ヶ一-龯]+$/ }).first()
     const isVisible = await tagChip.isVisible().catch(() => false)
     if (!isVisible) {
       console.log('No tag chips visible – skipping click assertion')

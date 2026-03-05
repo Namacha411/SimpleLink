@@ -12,9 +12,22 @@ let plainNoteText: string
 let titleText: string
 let tagNoteText: string
 let plainNoteId: string
+let backendAvailable = true
 
 test.describe.serial('Notes CRUD', () => {
   test.beforeAll(async ({ browser }) => {
+    // Health check — mark suite as skippable if backend is unreachable
+    try {
+      const res = await fetch(`${TEST_CONFIG.supabaseUrl}/auth/v1/health`).catch(() => null)
+      if (!res || !res.ok) {
+        backendAvailable = false
+        return
+      }
+    } catch {
+      backendAvailable = false
+      return
+    }
+
     const context = await browser.newContext()
     sharedPage = await context.newPage()
 
@@ -30,8 +43,12 @@ test.describe.serial('Notes CRUD', () => {
     tagNoteText = `Tag note ${ts} #crudtesttag${ts}`
   })
 
+  test.beforeEach(async ({}, testInfo) => {
+    testInfo.skip(!backendAvailable, 'Backend unreachable')
+  })
+
   test.afterAll(async () => {
-    await sharedPage.context().close()
+    await sharedPage?.context().close()
   })
 
   test('プレーンテキストのノートを作成 → タイムラインに本文が表示される', async () => {
@@ -184,10 +201,10 @@ test.describe.serial('Notes CRUD', () => {
       .locator('a[href^="/notes/"]:not([href="/notes/new"])')
       .count()
 
-    if (noteCount === 0) {
-      await expect(sharedPage.locator('text=まだノートがありません')).toBeVisible()
+    if (noteCount !== 0) {
+      test.skip(true, 'Notes exist – skipping empty-state message test')
+      return
     }
-    // If notes exist, skip assertion — shared DB always has prior notes.
-    expect(true).toBe(true)
+    await expect(sharedPage.locator('text=まだノートがありません')).toBeVisible()
   })
 })
