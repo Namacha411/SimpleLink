@@ -4,7 +4,7 @@ import { HomePage } from './pages/HomePage'
 test.describe('Navigation Tests', () => {
   test('should redirect unauthenticated users to login', async ({ page }) => {
     await page.goto('/')
-    await page.waitForTimeout(2000)
+    await page.waitForURL('**/login', { timeout: 5000 })
     expect(page.url()).toContain('/login')
   })
 
@@ -33,13 +33,13 @@ test.describe('Navigation Tests', () => {
     await page.goto('/help')
     await expect(page.locator('h1:has-text("使い方")')).toBeVisible()
     await expect(page.locator('text=ノートの作成・編集')).toBeVisible()
-    await expect(page.locator('text=検索')).toBeVisible()
+    await expect(page.locator('h2:has-text("検索")')).toBeVisible()
   })
 
   test('should go back from help page', async ({ page, authenticatedPage }) => {
     await page.goto('/help')
     await page.locator('button:has-text("戻る")').click()
-    await page.waitForTimeout(1000)
+    await page.waitForEvent('framenavigated', { timeout: 5000 })
     // Should have navigated away from help
     expect(page.url()).not.toContain('/help')
   })

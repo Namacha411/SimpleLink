@@ -1,53 +1,119 @@
-import { test, expect } from './fixtures/auth'
-import { NoteFormPage } from './pages/NoteFormPage'
+import { test, expect } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import { TEST_CONFIG } from './config'
+import { waitForNoteCard, getNoteId } from './helpers/notes'
 
-test.describe('Reply and Quote Tests', () => {
-  test('should show reply form when replyTo param is present', async ({ page, authenticatedPage }) => {
-    // Create a note first to get a valid ID, or use a fake UUID just to check the UI
-    const noteFormPage = new NoteFormPage(page)
-    await noteFormPage.gotoReply('00000000-0000-0000-0000-000000000001')
+let sharedPage: Page
+let ts: number
+let parentNoteText: string
+let parentNoteId: string
 
-    const isTextareaVisible = await noteFormPage.textarea.isVisible().catch(() => false)
-    if (!isTextareaVisible) {
-      console.log('Reply form not visible - might need a valid note ID')
-      return
-    }
+test.describe.serial('Reply and Quote', () => {
+  test.beforeAll(async ({ browser }) => {
+    const context = await browser.newContext()
+    sharedPage = await context.newPage()
 
-    await expect(noteFormPage.textarea).toBeVisible()
+    await sharedPage.goto('/login')
+    await sharedPage.fill('input[type="email"]', TEST_CONFIG.email)
+    await sharedPage.fill('input[type="password"]', TEST_CONFIG.password)
+    await sharedPage.click('button[type="submit"]')
+    await sharedPage.waitForURL('/', { timeout: 10000 })
+
+    ts = Date.now()
+    parentNoteText = `Parent note for reply-quote test ${ts}`
+
+    // Create the parent note
+    await sharedPage.goto('/notes/new')
+    await sharedPage.locator('textarea').fill(parentNoteText)
+    await sharedPage.locator('button:has-text("保存")').click()
+    await sharedPage.waitForURL('/', { timeout: 10000 })
+
+    const card = await waitForNoteCard(sharedPage, parentNoteText)
+    parentNoteId = await getNoteId(card)
   })
 
-  test('should show quote form when quote param is present', async ({ page, authenticatedPage }) => {
-    const noteFormPage = new NoteFormPage(page)
-    await noteFormPage.gotoQuote('00000000-0000-0000-0000-000000000001')
-
-    const isTextareaVisible = await noteFormPage.textarea.isVisible().catch(() => false)
-    if (!isTextareaVisible) {
-      console.log('Quote form not visible - might need a valid note ID')
-      return
-    }
-
-    await expect(noteFormPage.textarea).toBeVisible()
+  test.afterAll(async () => {
+    await sharedPage.context().close()
   })
 
-  test('should create a note and verify it appears in timeline', async ({ page, authenticatedPage }) => {
-    const noteFormPage = new NoteFormPage(page)
-    await noteFormPage.goto()
+  test('ノート詳細に「返信」ボタンがある', async () => {
+    await sharedPage.goto(`/notes/${parentNoteId}`)
+    await expect(sharedPage.locator('button:has-text("返信")')).toBeVisible()
+  })
 
-    const isVisible = await noteFormPage.textarea.isVisible().catch(() => false)
-    if (!isVisible) {
-      console.log('Note form not visible')
-      return
-    }
+  test('返信ボタンを押す → 返信フォームに返信元プレビューが表示される', async () => {
+    await sharedPage.goto(`/notes/${parentNoteId}`)
+    await sharedPage.locator('button:has-text("返信")').click()
+    await sharedPage.waitForURL(`/notes/new?replyTo=${parentNoteId}`, { timeout: 10000 })
 
-    const uniqueContent = `# E2E Test Note ${Date.now()}\n\nThis note was created by E2E test.`
-    await noteFormPage.fillContent(uniqueContent)
-    await noteFormPage.save()
+    // Reply context shows "返信先:" heading and parent note content
+    await expect(sharedPage.locator('text=返信先')).toBeVisible()
+    await expect(sharedPage.locator('textarea')).toBeVisible()
+  })
 
-    // Should redirect to home after save
-    await page.waitForURL('/', { timeout: 10000 }).catch(() => {
-      console.log('Did not redirect to home after save')
-    })
+  test('返信を作成 → 返信元ノートの詳細に返信が一覧表示される', async () => {
+    const replyText = `Reply content ${ts}`
 
-    await page.screenshot({ path: 'e2e/screenshots/reply-quote-test.png' })
+    await sharedPage.goto(`/notes/new?replyTo=${parentNoteId}`)
+    await sharedPage.locator('textarea').fill(replyText)
+    await sharedPage.locator('button:has-text("保存")').click()
+    await sharedPage.waitForURL('/', { timeout: 10000 })
+
+    // Navigate to parent note detail
+    await sharedPage.goto(`/notes/${parentNoteId}`)
+
+    // ReferencingNotesList shows "返信 (N)"
+    await expect(sharedPage.locator('text=/返信 \\(\\d+\\)/')).toBeVisible({ timeout: 10000 })
+    await expect(sharedPage.locator(`text=${replyText}`)).toBeVisible()
+  })
+
+  test('返信ノートに「返信元」インジケータが表示される', async () => {
+    // Go to timeline and find the reply note; it should have a reply indicator
+    await sharedPage.goto('/')
+    const replyText = `Reply content ${ts}`
+    const replyCard = sharedPage.locator('.bg-card').filter({ hasText: replyText })
+    // Reply indicator text ends with "への返信"
+    await expect(replyCard.locator('text=/への返信/')).toBeVisible({ timeout: 10000 })
+  })
+
+  test('ノート詳細に「引用」ボタンがある', async () => {
+    await sharedPage.goto(`/notes/${parentNoteId}`)
+    await expect(sharedPage.locator('button:has-text("引用")')).toBeVisible()
+  })
+
+  test('引用ボタンを押す → 引用フォームに引用元プレビューが表示される', async () => {
+    await sharedPage.goto(`/notes/${parentNoteId}`)
+    await sharedPage.locator('button:has-text("引用")').click()
+    await sharedPage.waitForURL(`/notes/new?quote=${parentNoteId}`, { timeout: 10000 })
+
+    // Quote context shows "引用:" heading, parent content, and date
+    await expect(sharedPage.locator('text=引用')).toBeVisible()
+    await expect(sharedPage.locator('textarea')).toBeVisible()
+  })
+
+  test('引用を作成 → 引用元ノートの詳細に引用が一覧表示される', async () => {
+    const quoteText = `Quote content ${ts}`
+
+    await sharedPage.goto(`/notes/new?quote=${parentNoteId}`)
+    await sharedPage.locator('textarea').fill(quoteText)
+    await sharedPage.locator('button:has-text("保存")').click()
+    await sharedPage.waitForURL('/', { timeout: 10000 })
+
+    await sharedPage.goto(`/notes/${parentNoteId}`)
+
+    // ReferencingNotesList shows "引用 (N)"
+    await expect(sharedPage.locator('text=/引用 \\(\\d+\\)/')).toBeVisible({ timeout: 10000 })
+  })
+
+  test('引用ノートに「引用元」インジケータが表示される', async () => {
+    // Quote note detail shows a RepostIndicator box with the original note content
+    await sharedPage.goto('/')
+    const quoteText = `Quote content ${ts}`
+    const quoteCard = await waitForNoteCard(sharedPage, quoteText)
+    const quoteNoteId = await getNoteId(quoteCard)
+
+    await sharedPage.goto(`/notes/${quoteNoteId}`)
+    // RepostIndicator renders the original note's content in a bordered box
+    await expect(sharedPage.locator(`text=${parentNoteText}`)).toBeVisible({ timeout: 10000 })
   })
 })
