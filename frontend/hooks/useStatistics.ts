@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { createClient } from '@/lib/supabase'
 import { noteKeys } from '@/lib/queryClient'
+import { toLocalDayStart, toLocalDayEnd } from '@/lib/dateUtils'
 import type { Note, NoteWithQuoteCount, NoteWithReplyCount } from '@/types/notes'
 import type { TagInfo } from '@/hooks/useTags'
 
@@ -78,17 +79,13 @@ export function useNoteOnDate(isoDate: string | null) {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) throw new Error('Not authenticated')
 
-      const [year, month, day] = isoDate.split('-').map(Number)
-      const start = new Date(year, month - 1, day, 0, 0, 0, 0)
-      const end = new Date(year, month - 1, day, 23, 59, 59, 999)
-
       const { data, error } = await supabase
         .from('notes')
         .select('*')
         .eq('user_id', user.id)
         .is('deleted_at', null)
-        .gte('created_at', start.toISOString())
-        .lte('created_at', end.toISOString())
+        .gte('created_at', toLocalDayStart(isoDate)!)
+        .lte('created_at', toLocalDayEnd(isoDate)!)
         .order('created_at', { ascending: false })
         .limit(1)
 
@@ -153,7 +150,7 @@ export function useMostRepliedNotes(limit: number = 5) {
 export function useTagRanking(limit: number = 10) {
   const supabase = createClient()
 
-  const { data, isLoading, isError } = useQuery({
+  return useQuery({
     queryKey: noteKeys.tagRanking(limit),
     staleTime: 5000,
     queryFn: async (): Promise<TagInfo[]> => {
@@ -164,6 +161,4 @@ export function useTagRanking(limit: number = 10) {
       return (data ?? []) as TagInfo[]
     },
   })
-
-  return { data: data ?? [], isLoading, isError }
 }
